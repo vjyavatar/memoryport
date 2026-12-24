@@ -4,3 +4,5 @@ memoryport-out/
 *.tgz
 .DS_Store
 coverage/
+spring/target/
+

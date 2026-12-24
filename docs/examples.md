@@ -35,6 +35,17 @@ node dist/cli.js convert examples/synthetic/chatgpt examples/synthetic/claude --
 node dist/cli.js preview ./my-chatgpt-export.zip
 ```
 
+## Spring AI CLI
+
+After `mvn -f spring/pom.xml -DskipTests package`:
+
+```bash
+java -jar spring/target/memoryport-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
+java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt examples/synthetic/claude --target portable,hermes --write --out ./memoryport-out
+```
+
+Leave `--enrich` off for a local conversion with no model call. To try optional enrichment against a local Ollama model, follow [Spring AI module](spring.md).
+
 ## Use your own export
 
 1. Download the official export from the assistant.

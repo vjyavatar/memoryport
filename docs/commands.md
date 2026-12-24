@@ -1,8 +1,12 @@
 # Commands
 
+The TypeScript CLI uses:
+
 ```bash
 memoryport [command] [options] <paths...>
 ```
+
+The Spring CLI uses the same command names. Its extra `--enrich` flag and Java run instructions are in [Spring AI module](spring.md).
 
 If you omit the command and pass paths, MemoryPort runs `preview`.
 

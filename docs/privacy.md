@@ -4,11 +4,15 @@ MemoryPort is a local file converter.
 
 ## Local only
 
-- No network calls
-- No telemetry
-- No upload of export data
-- ZIP files are read on disk
-- Claude export manifests that contain download URLs are not fetched
+The TypeScript CLI:
+
+- makes no network calls
+- sends no telemetry
+- does not upload export data
+- reads ZIP files on disk
+- does not fetch Claude export manifests that contain download URLs
+
+The Spring CLI uses the same default. It does not call a chat model unless you pass `--enrich` and configure a Spring AI chat model. That optional step sends redacted conversation text to the model endpoint you chose. A local Ollama URL keeps that call on your machine. A remote model provider receives the redacted transcript. See [Spring AI module](spring.md).
 
 ## Dry run by default
 

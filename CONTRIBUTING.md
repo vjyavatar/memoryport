@@ -7,9 +7,10 @@ Thanks for helping improve MemoryPort.
 ```bash
 npm install
 npm test
+mvn -f spring/pom.xml test
 ```
 
-`npm test` builds the TypeScript CLI and runs the Node test suite.
+`npm test` builds the TypeScript CLI and runs the Node test suite. `mvn -f spring/pom.xml test` builds the Spring module and runs its JUnit suite. The Spring tests use synthetic fixtures and a fake chat model. They do not need an API key.
 
 ## What to work on
 
@@ -20,7 +21,8 @@ npm test
 
 ## Rules for changes
 
-- Do not add network calls, telemetry, or upload steps.
+- Do not add network calls, telemetry, or upload steps to the TypeScript CLI.
+- Keep Spring AI enrichment optional and off by default. The default Spring CLI must keep working with no API key and no model call.
 - Do not commit real ChatGPT, Claude, or Gemini exports.
 - Do not put real emails, phone numbers, API keys, or other personal data in fixtures.
 - Keep dry-run as the default. Writing files must still require `--write`.
@@ -31,7 +33,7 @@ npm test
 
 1. Create a branch for the change.
 2. Add or update tests for the behavior you changed.
-3. Run `npm test` and make sure it passes.
+3. Run `npm test`. If the change touches `spring/`, also run `mvn -f spring/pom.xml test`.
 4. Update the matching guide in `docs/` when user-facing behavior changes.
 5. Open a pull request that explains the change and the verification you ran.
 

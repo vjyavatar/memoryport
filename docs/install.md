@@ -1,6 +1,6 @@
 # Install
 
-MemoryPort requires Node.js 20 or newer.
+The TypeScript CLI requires Node.js 20 or newer. The Spring AI CLI requires Java 21 or newer and Maven. See [Spring AI module](spring.md) for that build.
 
 ## From this repository
 
@@ -31,6 +31,16 @@ npx memoryport --help
 ```
 
 This project does not publish to npm by itself. Until a publish happens, use the repository build above.
+
+## Spring AI CLI
+
+```bash
+mvn -f spring/pom.xml test
+mvn -f spring/pom.xml -DskipTests package
+java -jar spring/target/memoryport-spring.jar --help
+```
+
+The Spring tests do not need a model API key. The default Spring CLI does not call a model. Optional enrichment is described in [Spring AI module](spring.md).
 
 ## What install does not do
 

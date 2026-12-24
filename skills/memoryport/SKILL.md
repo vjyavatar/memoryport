@@ -2,7 +2,7 @@
 name: memoryport
 description: Convert local ChatGPT, Claude, and Gemini data exports into portable MEMORY.md and AGENTS.md files, plus Claude Code, Codex, OpenClaw, and Hermes memory layouts. Use when the user wants to move AI memory or chat history between assistants without uploading the export.
 license: MIT
-compatibility: Requires Node.js 20 or newer and a local MemoryPort checkout or install. No network access is required.
+compatibility: The TypeScript CLI requires Node.js 20 or newer. The optional Spring CLI requires Java 21 or newer. Default commands need no network access.
 ---
 
 # MemoryPort
@@ -28,6 +28,8 @@ node dist/cli.js formats
 ```
 
 If the `memoryport` binary is already on `PATH`, use that instead of `node dist/cli.js`.
+
+The Spring CLI is `java -jar spring/target/memoryport-spring.jar` after `mvn -f spring/pom.xml -DskipTests package`. Do not pass `--enrich` unless the user asks for Spring AI enrichment and a chat model is configured. See `docs/spring.md`.
 
 ## Flow
 
