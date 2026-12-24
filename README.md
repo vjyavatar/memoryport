@@ -28,6 +28,7 @@ Public source: [https://github.com/vjyavatar/memoryport](https://github.com/vjya
 - [Examples](docs/examples.md)
 - [Project layout](docs/layout.md)
 - [Contributing](CONTRIBUTING.md)
+- [For organizations](#for-organizations)
 - [License](LICENSE)
 
 ## Quick start
@@ -157,6 +158,12 @@ These are the practical download or copy steps. Vendor pages document the downlo
 ## Support status
 
 Vendor help pages document how to download an export. They do not publish a formal JSON schema unless noted in the source guide. MemoryPort labels those readers as observed export layouts. Generic JSON, Markdown, CSV, and HTML importers are labeled generic. Target writers follow public product docs or public source, with the exact limits listed in [Supported targets](docs/targets.md).
+
+## For organizations
+
+MemoryPort is open source under the MIT license. It moves AI memory and chat history between assistants and coding agents, runs locally, redacts secrets, and previews every change before writing. It ships as a command-line tool, a Spring AI module, and an MCP server.
+
+Companies, AI labs, and product teams interested in integration, partnership, or contribution can contact the author, Vijay Saradhi Dhulipala, on LinkedIn: [linkedin.com/in/vijaysaradhidhulipala](https://www.linkedin.com/in/vijaysaradhidhulipala/).
 
 ## License
 
