@@ -1,0 +1,9 @@
+[
+  {
+    "conversations_memory": "Works as a fictional garden writer.\nPrefers short replies.",
+    "project_memories": {
+      "proj-demo-1": "Purpose: draft a balcony herb guide."
+    },
+    "account_uuid": "acct-demo"
+  }
+]

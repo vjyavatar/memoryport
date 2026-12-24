@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Garden planning",
+    "create_time": 1767225600.0,
+    "update_time": 1767229200.0,
+    "conversation_id": "chatgpt-garden-1",
+    "current_node": "c",
+    "mapping": {
+      "root": { "id": "root", "parent": null, "children": ["a"], "message": null },
+      "a": {
+        "id": "a",
+        "parent": "root",
+        "children": ["b", "abandoned"],
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1767225600.0,
+          "content": { "content_type": "text", "parts": ["I prefer concise answers. Contact me at alex.gardener@example.com or 415-555-0100."] }
+        }
+      },
+      "abandoned": {
+        "id": "abandoned",
+        "parent": "a",
+        "children": [],
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": 1767225700.0,
+          "content": { "content_type": "text", "parts": ["This abandoned branch should not appear."] }
+        }
+      },
+      "b": {
+        "id": "b",
+        "parent": "a",
+        "children": ["c"],
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": 1767225800.0,
+          "content": { "content_type": "text", "parts": ["Use raised beds and water in the morning."] }
+        }
+      },
+      "c": {
+        "id": "c",
+        "parent": "b",
+        "children": [],
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1767225900.0,
+          "content": { "content_type": "text", "parts": ["Remember that the demo API key is sk-test-SYNTHETICKEY0001."] }
+        }
+      }
+    }
+  }
+]

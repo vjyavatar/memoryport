@@ -1,0 +1,37 @@
+[
+  {
+    "uuid": "claude-tea-1",
+    "name": "Tea notes",
+    "created_at": "2026-02-01T10:00:00.000000Z",
+    "updated_at": "2026-02-01T10:05:00.000000Z",
+    "chat_messages": [
+      {
+        "uuid": "msg-1",
+        "parent_message_uuid": "00000000-0000-4000-8000-000000000000",
+        "sender": "human",
+        "text": "I always steep green tea for two minutes.",
+        "content": [{ "type": "text", "text": "I always steep green tea for two minutes." }],
+        "created_at": "2026-02-01T10:00:00.000000Z"
+      },
+      {
+        "uuid": "msg-2",
+        "parent_message_uuid": "msg-1",
+        "sender": "assistant",
+        "text": "",
+        "content": [
+          { "type": "thinking", "thinking": "hidden reasoning" },
+          { "type": "text", "text": "Two minutes is a solid starting point for green tea." }
+        ],
+        "created_at": "2026-02-01T10:01:00.000000Z"
+      },
+      {
+        "uuid": "msg-old",
+        "parent_message_uuid": "msg-1",
+        "sender": "assistant",
+        "text": "This older retry should not appear.",
+        "content": [{ "type": "text", "text": "This older retry should not appear." }],
+        "created_at": "2026-02-01T10:00:30.000000Z"
+      }
+    ]
+  }
+]

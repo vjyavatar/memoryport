@@ -1,0 +1,16 @@
+[
+  {
+    "id": "mem_demo_1",
+    "content": "Prefers metric units in garden notes.",
+    "enabled": true,
+    "created_at": "2026-01-02T00:00:00Z",
+    "updated_at": "2026-01-02T00:00:00Z"
+  },
+  {
+    "id": "mem_demo_2",
+    "content": "Disabled memory that should be ignored.",
+    "enabled": false,
+    "created_at": "2026-01-03T00:00:00Z",
+    "updated_at": "2026-01-03T00:00:00Z"
+  }
+]

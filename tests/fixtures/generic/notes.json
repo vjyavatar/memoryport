@@ -1,0 +1,12 @@
+{
+  "conversations": [
+    {
+      "id": "generic-1",
+      "title": "Notebook import",
+      "messages": [
+        { "role": "user", "content": "I prefer dark mode in editors." },
+        { "role": "assistant", "content": "Noted." }
+      ]
+    }
+  ]
+}

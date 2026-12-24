@@ -1,0 +1,38 @@
+{
+  "name": "memoryport",
+  "version": "0.1.0",
+  "description": "Move AI memory and chat history between assistants and coding agents. Local only.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "memoryport": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-reporter=spec tests/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "ai",
+    "memory",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "export",
+    "cli"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
