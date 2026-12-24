@@ -11,12 +11,12 @@
     <relativePath/>
   </parent>
 
-  <groupId>dev.memoryport</groupId>
-  <artifactId>memoryport-spring</artifactId>
-  <version>0.2.0</version>
-  <name>MemoryPort Spring AI</name>
+  <groupId>dev.recallferry</groupId>
+  <artifactId>recallferry-spring</artifactId>
+  <version>0.3.0</version>
+  <name>RecallFerry Spring AI</name>
   <description>Local Spring Boot CLI that migrates AI memory, with optional Spring AI enrichment.</description>
-  <url>https://github.com/vjyavatar/memoryport</url>
+  <url>https://github.com/vjyavatar/recallferry</url>
 
   <licenses>
     <license>
@@ -26,9 +26,9 @@
   </licenses>
 
   <scm>
-    <connection>scm:git:https://github.com/vjyavatar/memoryport.git</connection>
-    <developerConnection>scm:git:https://github.com/vjyavatar/memoryport.git</developerConnection>
-    <url>https://github.com/vjyavatar/memoryport</url>
+    <connection>scm:git:https://github.com/vjyavatar/recallferry.git</connection>
+    <developerConnection>scm:git:https://github.com/vjyavatar/recallferry.git</developerConnection>
+    <url>https://github.com/vjyavatar/recallferry</url>
   </scm>
 
   <properties>
@@ -77,7 +77,7 @@
   </dependencies>
 
   <build>
-    <finalName>memoryport-spring</finalName>
+    <finalName>recallferry-spring</finalName>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>

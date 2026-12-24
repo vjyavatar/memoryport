@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve MemoryPort.
+Thanks for helping improve RecallFerry.
 
 ## Setup
 
@@ -45,6 +45,6 @@ If an export no longer matches the documented layout, include:
 - the assistant name
 - the file names in the export
 - a synthetic snippet that shows the new shape
-- the MemoryPort command you ran
+- the RecallFerry command you ran
 
 Do not paste a real export.

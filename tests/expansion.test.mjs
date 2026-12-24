@@ -27,14 +27,14 @@ const sources = [
   ["pi", join(fixtures, "pi/pi-user-history.json")],
   ["character-ai", join(fixtures, "character-ai/message.json")],
   ["cursor", join(fixtures, "cursor")],
-  ["memoryport", join(fixtures, "memoryport/memoryport.json")],
+  ["recallferry", join(fixtures, "recallferry/recallferry.json")],
   ["generic-json", join(fixtures, "generic/notes.json")],
   ["markdown", join(fixtures, "generic/note.md")],
 ];
 
 const markers = {
   portable: "portable/MEMORY.md",
-  "portable-json": "portable-json/memoryport.json",
+  "portable-json": "portable-json/recallferry.json",
   "claude-code": "claude-code/CLAUDE.md",
   codex: "codex/AGENTS.md",
   openclaw: "openclaw/USER.md",
@@ -59,7 +59,7 @@ function cli(args, options = {}) {
 }
 
 describe("new importers", () => {
-  it("reads Grok, Copilot, Perplexity, DeepSeek, Mistral, Meta AI, Pi, Character.AI, Cursor rules, and MemoryPort JSON", () => {
+  it("reads Grok, Copilot, Perplexity, DeepSeek, Mistral, Meta AI, Pi, Character.AI, Cursor rules, and RecallFerry JSON", () => {
     const grok = inspectPaths([join(fixtures, "grok/prod-grok-backend.json")])[0];
     assert.equal(grok.format, "grok-backend");
     assert.match(grok.conversations[0].messages.map((message) => message.text).join("\n"), /balcony herbs/);
@@ -115,13 +115,18 @@ describe("new importers", () => {
     assert.ok(cursor.every((item) => item.format === "rule-file"));
     assert.match(cursor.map((item) => item.memories[0]?.text ?? "").join("\n"), /raised beds/);
 
-    const portable = inspectPaths([join(fixtures, "memoryport/memoryport.json")])[0];
-    assert.equal(portable.format, "memoryport-json");
+    const portable = inspectPaths([join(fixtures, "recallferry/recallferry.json")])[0];
+    assert.equal(portable.format, "recallferry-json");
     assert.match(portable.memories[0].text, /shed key/);
+
+    const legacyPortable = inspectPaths([join(fixtures, "memoryport/memoryport.json")])[0];
+    assert.equal(legacyPortable.format, "recallferry-json");
+    assert.equal(legacyPortable.source, "recallferry");
+    assert.match(legacyPortable.memories[0].text, /shed key/);
   });
 
   it("reads a tgz archive", () => {
-    const dir = mkdtempSync(join(tmpdir(), "memoryport-tgz-"));
+    const dir = mkdtempSync(join(tmpdir(), "recallferry-tgz-"));
     const archive = join(dir, "grok.tgz");
     const tar = writeTar([
       { name: "prod-grok-backend.json", data: readFileSync(join(fixtures, "grok/prod-grok-backend.json")) },
@@ -146,7 +151,7 @@ describe("new targets and all-source conversion", () => {
     const aider = result.files.find((file) => file.relativePath === "aider/.aider.conf.yml");
     assert.match(aider.contents, /read: CONVENTIONS.md/);
     const json = result.files.find((file) => file.relativePath === markers["portable-json"]);
-    assert.equal(JSON.parse(json.contents).format, "memoryport");
+    assert.equal(JSON.parse(json.contents).format, "recallferry");
   });
 
   it("converts each supported source to every target", () => {
@@ -165,7 +170,7 @@ describe("new targets and all-source conversion", () => {
 
 describe("guided mode and --all", () => {
   it("writes every target when --all and --write are set", () => {
-    const dir = mkdtempSync(join(tmpdir(), "memoryport-all-"));
+    const dir = mkdtempSync(join(tmpdir(), "recallferry-all-"));
     const result = cli(["convert", join(fixtures, "grok/prod-grok-backend.json"), "--all", "--write", "--out", dir, "--no-transcripts"]);
     assert.equal(result.status, 0, result.stderr);
     for (const target of ALL_TARGETS) {
@@ -174,7 +179,7 @@ describe("guided mode and --all", () => {
   });
 
   it("runs the guide from piped answers and writes only after yes", () => {
-    const dir = mkdtempSync(join(tmpdir(), "memoryport-guide-"));
+    const dir = mkdtempSync(join(tmpdir(), "recallferry-guide-"));
     const input = [join(fixtures, "pi/pi-user-history.json"), "portable", dir, "yes", ""].join("\n");
     const result = cli(["guide"], { input });
     assert.equal(result.status, 0, result.stderr + result.stdout);
@@ -183,7 +188,7 @@ describe("guided mode and --all", () => {
   });
 
   it("does not write when the guide is not confirmed", () => {
-    const dir = mkdtempSync(join(tmpdir(), "memoryport-guide-no-"));
+    const dir = mkdtempSync(join(tmpdir(), "recallferry-guide-no-"));
     const input = [join(fixtures, "generic/note.md"), "portable", dir, "no", ""].join("\n");
     const result = cli(["guide"], { input });
     assert.equal(result.status, 0, result.stderr + result.stdout);

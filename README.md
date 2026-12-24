@@ -1,18 +1,20 @@
-# MemoryPort
+# RecallFerry
 
-MemoryPort is a local tool that reads AI chat exports and memory files, then writes memory layouts other assistants and coding agents can load.
+RecallFerry is a local tool that reads AI chat exports and memory files, then writes memory layouts other assistants and coding agents can load.
+
+This project was formerly called MemoryPort. Existing `memoryport.json` exports still import.
 
 It inspects an export, merges several exports, removes duplicate notes, redacts obvious secrets and personal identifiers, and shows a preview. Nothing is written until you pass `--write`, confirm the guided save, or call the MCP convert tool with `write: true`.
 
 The repository contains:
 
-- the TypeScript CLI in `src/`, which is the default `memoryport` command
-- a stdio MCP server, started with `memoryport mcp`
+- the TypeScript CLI in `src/`, which is the default `recallferry` command
+- a stdio MCP server, started with `recallferry mcp`
 - the Java Spring Boot CLI in `spring/`, which uses Spring AI only when you explicitly ask for optional enrichment, and which can also host the same MCP tools
 
 The TypeScript CLI and MCP server make no network calls, send no telemetry, and do not upload export data. The Spring CLI follows the same local default. Its optional `--enrich` step sends redacted conversation text to the chat model you configure, and only when you pass that flag.
 
-Public source: [https://github.com/vjyavatar/memoryport](https://github.com/vjyavatar/memoryport)
+Public source: [https://github.com/vjyavatar/recallferry](https://github.com/vjyavatar/recallferry)
 
 ## Navigation guide
 
@@ -38,12 +40,12 @@ npm install
 npm run build
 node dist/cli.js
 node dist/cli.js preview ./path/to/export.zip
-node dist/cli.js convert ./path/to/export.zip --all --write --out ./memoryport-out
+node dist/cli.js convert ./path/to/export.zip --all --write --out ./recallferry-out
 ```
 
 Run `node dist/cli.js` with no arguments in a terminal to start the guided setup. It asks for the export, shows what was detected, asks where the memory should go, shows a preview, and writes files only after you type `yes`.
 
-After this package is published to npm, the same CLI is intended to run as `npx memoryport`. This repository does not publish the package.
+After this package is published to npm, the same CLI is intended to run as `npx recallferry`. This repository does not publish the package.
 
 Default behavior is a preview. Review the preview and the redaction report, then re-run with `--write`.
 
@@ -64,9 +66,9 @@ Until the package is published, point the client at the local build:
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "command": "node",
-      "args": ["/absolute/path/to/memoryport/dist/cli.js", "mcp"]
+      "args": ["/absolute/path/to/recallferry/dist/cli.js", "mcp"]
     }
   }
 }
@@ -80,8 +82,8 @@ The Spring module needs Java 21 or newer. It uses Spring AI 2.1.1 and Spring Boo
 
 ```bash
 mvn -f spring/pom.xml -DskipTests package
-java -jar spring/target/memoryport-spring.jar preview ./path/to/export.zip
-java -jar spring/target/memoryport-spring.jar mcp
+java -jar spring/target/recallferry-spring.jar preview ./path/to/export.zip
+java -jar spring/target/recallferry-spring.jar mcp
 ```
 
 Optional enrichment stays off unless you pass `--enrich` and configure a chat model. Enrichment uses whichever Spring AI `ChatModel` is configured. A local Ollama model is supported. See [Spring AI module](docs/spring.md).
@@ -90,7 +92,7 @@ Optional enrichment stays off unless you pass `--enrich` and configure a chat mo
 
 Any supported source can be converted to any supported target. `--all` writes every target.
 
-| Source | How MemoryPort reads it | Verification |
+| Source | How RecallFerry reads it | Verification |
 | --- | --- | --- |
 | ChatGPT | `conversations.json`, optional observed memory file | observed-export |
 | Claude | `conversations.json`, `memories.json`, `projects.json` | observed-export |
@@ -104,13 +106,13 @@ Any supported source can be converted to any supported target. `--all` writes ev
 | Pi | `pi-user-history.json` | official-docs |
 | Character.AI | unzipped `message.json`, kept as notes because speakers are not recorded | observed-export |
 | Cursor and other agents | `.mdc` rules, `AGENTS.md`, and other documented instruction files | official-docs |
-| MemoryPort JSON | `memoryport.json` | MemoryPort format |
+| RecallFerry JSON | `recallferry.json`; older `memoryport.json` still imports | RecallFerry format |
 | Generic JSON, Markdown, CSV, HTML | fallback importers | generic |
 
 | Target | Files written | Verification |
 | --- | --- | --- |
-| portable | `MEMORY.md`, `AGENTS.md`, conversation Markdown | MemoryPort format |
-| portable-json | `memoryport.json` | MemoryPort format |
+| portable | `MEMORY.md`, `AGENTS.md`, conversation Markdown | RecallFerry format |
+| portable-json | `recallferry.json` | RecallFerry format |
 | claude-code | `CLAUDE.md` and auto-memory topic files | official-docs |
 | codex | `AGENTS.md` and Codex memory handbook files | official-docs |
 | openclaw | `AGENTS.md`, `USER.md`, `MEMORY.md`, daily notes | official-docs |
@@ -141,7 +143,7 @@ These are the practical download or copy steps. Vendor pages document the downlo
 - **Mistral Le Chat / Vibe:** use the export button in settings and download the ZIP.
 - **Meta AI:** download your Meta AI information as HTML or JSON. WhatsApp `/download-all-ai-info` is a download link whose file format is not published; after download, import it as Markdown or JSON if that is what you received.
 - **Pi:** Download your chat history. The file is `pi-user-history.json`.
-- **Character.AI:** Export Data. The ZIP is password-protected. Unzip it first, then pass the folder. MemoryPort does not guess who spoke each line.
+- **Character.AI:** Export Data. The ZIP is password-protected. Unzip it first, then pass the folder. RecallFerry does not guess who spoke each line.
 - **Cursor:** there is no verified bulk chat export. Export a single chat as Markdown with Export Transcript, or pass `.cursor/rules` and `AGENTS.md`.
 - **Poe, HuggingChat, and similar apps with no verified export:** copy the memory or chat text into a Markdown file and import that file.
 - **You.com:** a turn can be exported as Markdown. Import that Markdown file.
@@ -157,11 +159,11 @@ These are the practical download or copy steps. Vendor pages document the downlo
 
 ## Support status
 
-Vendor help pages document how to download an export. They do not publish a formal JSON schema unless noted in the source guide. MemoryPort labels those readers as observed export layouts. Generic JSON, Markdown, CSV, and HTML importers are labeled generic. Target writers follow public product docs or public source, with the exact limits listed in [Supported targets](docs/targets.md).
+Vendor help pages document how to download an export. They do not publish a formal JSON schema unless noted in the source guide. RecallFerry labels those readers as observed export layouts. Generic JSON, Markdown, CSV, and HTML importers are labeled generic. Target writers follow public product docs or public source, with the exact limits listed in [Supported targets](docs/targets.md).
 
 ## For organizations
 
-MemoryPort is open source under the MIT license. It moves AI memory and chat history between assistants and coding agents, runs locally, redacts secrets, and previews every change before writing. It ships as a command-line tool, a Spring AI module, and an MCP server.
+RecallFerry is open source under the MIT license. It moves AI memory and chat history between assistants and coding agents, runs locally, redacts secrets, and previews every change before writing. It ships as a command-line tool, a Spring AI module, and an MCP server.
 
 Companies, AI labs, and product teams interested in integration, partnership, or contribution can contact the author, Vijay Saradhi Dhulipala, on LinkedIn: [linkedin.com/in/vijaysaradhidhulipala](https://www.linkedin.com/in/vijaysaradhidhulipala/).
 

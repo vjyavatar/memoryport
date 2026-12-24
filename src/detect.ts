@@ -29,7 +29,7 @@ export type DetectedFormat =
   | "meta-ai-json"
   | "pi-history"
   | "character-ai-messages"
-  | "memoryport-json"
+  | "recallferry-json"
   | "generic-json"
   | "markdown"
   | "rule-file"
@@ -83,8 +83,8 @@ export function detectJson(value: unknown, fileName: string): Detection {
   const sample = array?.[0];
   const record = asRecord(value);
 
-  if (record?.format === "memoryport") {
-    return { format: "memoryport-json", source: "memoryport", verification: "generic" };
+  if (record?.format === "recallferry" || record?.format === "memoryport") {
+    return { format: "recallferry-json", source: "recallferry", verification: "generic" };
   }
   if (looksLikePiHistory(value)) {
     return { format: "pi-history", source: "pi", verification: "official-docs" };

@@ -75,7 +75,7 @@ export function formatRedactionReport(report: RedactionReport): string {
   const lines = [
     "# Redaction report",
     "",
-    "MemoryPort redacts obvious secrets and personal identifiers before writing memory files.",
+    "RecallFerry redacts obvious secrets and personal identifiers before writing memory files.",
     "This report lists counts only. The original values are not stored here.",
     "",
     `Total redactions: ${report.total}`,

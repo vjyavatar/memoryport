@@ -7,7 +7,7 @@ import { convertPaths, inspectPaths, writeOutput } from "./pipeline.js";
 import type { TargetId } from "./types.js";
 import { ALL_TARGETS } from "./writers.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 interface CliOptions {
   command: "inspect" | "preview" | "convert" | "formats" | "guide" | "help" | "version";
@@ -20,19 +20,19 @@ interface CliOptions {
 }
 
 function helpText(): string {
-  return `MemoryPort ${VERSION}
+  return `RecallFerry ${VERSION}
 Move AI memory and chat history between assistants and coding agents.
 
 Usage:
-  memoryport
-  memoryport [command] [options] <paths...>
+  recallferry
+  recallferry [command] [options] <paths...>
 
 Run with no arguments in a terminal to start the guided setup.
 It asks for the export, shows what was detected, asks where the memory should go,
 shows a preview, and writes files only after you type yes.
 
 Commands:
-  inspect    Detect export formats and summarize what MemoryPort can read
+  inspect    Detect export formats and summarize what RecallFerry can read
   preview    Convert in memory and show the files that would be written (default)
   convert    Same review as preview; add --write to save files
   formats    List supported sources and targets, with verification notes
@@ -40,7 +40,7 @@ Commands:
   mcp        Start the local MCP server on stdio
 
 Options:
-  -o, --out <dir>         Output directory (default: ./memoryport-out)
+  -o, --out <dir>         Output directory (default: ./recallferry-out)
   -t, --target <list>     One or more targets, or all
                           Default: all
       --all               Write every supported target
@@ -51,14 +51,14 @@ Options:
   -v, --version           Show the version
 
 Examples:
-  memoryport
-  memoryport inspect ./chatgpt-export.zip
-  memoryport preview ./grok-export.zip ./claude-export
-  memoryport convert ./gemini-takeout.zip --all --write --out ./memory
-  memoryport mcp
+  recallferry
+  recallferry inspect ./chatgpt-export.zip
+  recallferry preview ./grok-export.zip ./claude-export
+  recallferry convert ./gemini-takeout.zip --all --write --out ./memory
+  recallferry mcp
 
 Privacy:
-  MemoryPort runs locally. It makes no network calls and writes nothing unless you pass --write
+  RecallFerry runs locally. It makes no network calls and writes nothing unless you pass --write
   or confirm the guided save. Secrets and obvious personal identifiers are redacted.
 `;
 }
@@ -81,7 +81,7 @@ export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     command: "preview",
     paths: [],
-    out: "./memoryport-out",
+    out: "./recallferry-out",
     targets: [...ALL_TARGETS],
     write: false,
     includeTranscripts: true,
@@ -127,7 +127,7 @@ function printInspect(paths: string[], json: boolean): void {
     console.log(JSON.stringify({ imports }, null, 2));
     return;
   }
-  console.log("MemoryPort looked at your files.");
+  console.log("RecallFerry looked at your files.");
   console.log("");
   for (const item of imports) {
     console.log(`- ${item.inputPath}`);
@@ -165,7 +165,7 @@ function printPreview(paths: string[], options: CliOptions, wrote: boolean): voi
     return;
   }
 
-  console.log(wrote ? "MemoryPort saved the converted memory files." : "MemoryPort preview. Nothing was written.");
+  console.log(wrote ? "RecallFerry saved the converted memory files." : "RecallFerry preview. Nothing was written.");
   console.log("");
   console.log("Sources");
   for (const item of result.bundle.imports) {
@@ -206,7 +206,7 @@ export async function run(argv: string[]): Promise<number> {
     }
     if (argv.length === 0) {
       if (process.stdin.isTTY) return await runGuide();
-      console.error("MemoryPort needs an export path when it is not running in a terminal.\n");
+      console.error("RecallFerry needs an export path when it is not running in a terminal.\n");
       console.log(helpText());
       return 1;
     }
@@ -227,7 +227,7 @@ export async function run(argv: string[]): Promise<number> {
       return await runGuide();
     }
     if (options.paths.length === 0) {
-      console.error("MemoryPort needs at least one export path.\n");
+      console.error("RecallFerry needs at least one export path.\n");
       console.log(helpText());
       return 1;
     }
@@ -254,7 +254,7 @@ export async function run(argv: string[]): Promise<number> {
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`MemoryPort error: ${message}`);
+    console.error(`RecallFerry error: ${message}`);
     return 1;
   }
 }

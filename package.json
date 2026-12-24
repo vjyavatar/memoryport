@@ -1,17 +1,17 @@
 {
-  "name": "memoryport",
-  "version": "0.2.0",
+  "name": "recallferry",
+  "version": "0.3.0",
   "description": "Move AI memory and chat history between assistants and coding agents. Local only.",
   "license": "MIT",
-  "mcpName": "io.github.vjyavatar/memoryport",
+  "mcpName": "io.github.vjyavatar/recallferry",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vjyavatar/memoryport.git"
+    "url": "git+https://github.com/vjyavatar/recallferry.git"
   },
-  "homepage": "https://github.com/vjyavatar/memoryport",
+  "homepage": "https://github.com/vjyavatar/recallferry",
   "type": "module",
   "bin": {
-    "memoryport": "./dist/cli.js"
+    "recallferry": "./dist/cli.js"
   },
   "files": [
     "dist",

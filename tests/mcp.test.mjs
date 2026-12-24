@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtures = join(root, "tests/fixtures");
 
 async function withClient(run) {
-  const client = new Client({ name: "memoryport-test", version: "0.0.0" });
+  const client = new Client({ name: "recallferry-test", version: "0.0.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [join(root, "dist/cli.js"), "mcp"],
@@ -33,11 +33,14 @@ function textOf(result) {
 describe("mcp server", () => {
   it("lists tools and formats", async () => {
     await withClient(async (client) => {
+      const server = client.getServerVersion();
+      assert.equal(server?.name, "recallferry");
       const tools = await client.listTools();
       const names = tools.tools.map((tool) => tool.name).sort();
       assert.deepEqual(names, ["convert_memory", "inspect_export", "list_formats", "preview_conversion"]);
       const formats = JSON.parse(textOf(await client.callTool({ name: "list_formats", arguments: {} })));
       assert.ok(formats.sources.some((source) => source.id === "grok"));
+      assert.ok(formats.sources.some((source) => source.id === "recallferry"));
       assert.ok(formats.targets.some((target) => target.id === "cursor"));
     });
   });
@@ -50,7 +53,7 @@ describe("mcp server", () => {
       })));
       assert.equal(inspected.imports[0].format, "grok-backend");
 
-      const dir = mkdtempSync(join(tmpdir(), "memoryport-mcp-preview-"));
+      const dir = mkdtempSync(join(tmpdir(), "recallferry-mcp-preview-"));
       const preview = JSON.parse(textOf(await client.callTool({
         name: "preview_conversion",
         arguments: { paths: [join(fixtures, "chatgpt")], targets: ["portable"] },
@@ -70,7 +73,7 @@ describe("mcp server", () => {
 
   it("writes only when convert_memory is called with write true", async () => {
     await withClient(async (client) => {
-      const dir = mkdtempSync(join(tmpdir(), "memoryport-mcp-write-"));
+      const dir = mkdtempSync(join(tmpdir(), "recallferry-mcp-write-"));
       const converted = JSON.parse(textOf(await client.callTool({
         name: "convert_memory",
         arguments: {
