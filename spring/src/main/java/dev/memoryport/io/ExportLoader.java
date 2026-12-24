@@ -36,8 +36,12 @@ public final class ExportLoader {
 		if (lower.endsWith(".zip")) {
 			return loadZip(input);
 		}
+		if (lower.endsWith(".tgz") || lower.endsWith(".tar.gz")) {
+			return loadTarGz(input);
+		}
 		if (!isTextName(lower)) {
-			throw new IOException("Unsupported file type: " + input + ". Use a ZIP, folder, JSON, or Markdown file.");
+			throw new IOException(
+					"Unsupported file type: " + input + ". Use a ZIP, .tgz, folder, JSON, CSV, HTML, Markdown, or rule file.");
 		}
 		return List.of(new LoadedFile(input.getFileName().toString(), input.getFileName().toString(),
 				Files.readString(input, StandardCharsets.UTF_8)));
@@ -96,9 +100,24 @@ public final class ExportLoader {
 		return files;
 	}
 
+	private static List<LoadedFile> loadTarGz(Path archive) throws IOException {
+		List<LoadedFile> files = new ArrayList<>();
+		for (TarReader.Entry entry : TarReader.readTarGz(Files.readAllBytes(archive))) {
+			if (!isTextName(entry.name())) {
+				continue;
+			}
+			files.add(new LoadedFile(entry.name(), Path.of(entry.name()).getFileName().toString(),
+					new String(entry.data(), StandardCharsets.UTF_8)));
+		}
+		return files;
+	}
+
 	private static boolean isTextName(String name) {
 		String lower = name.toLowerCase(Locale.ROOT);
-		return lower.endsWith(".json") || lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".txt");
+		String file = Path.of(lower).getFileName().toString();
+		return lower.endsWith(".json") || lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".txt")
+				|| lower.endsWith(".csv") || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".mdc")
+				|| file.equals(".roorules") || file.equals(".windsurfrules") || file.equals(".cursorrules");
 	}
 
 	private static String safeName(String name) {

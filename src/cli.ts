@@ -2,14 +2,15 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { formatCatalogText } from "./formats.js";
+import { runGuide } from "./guide.js";
 import { convertPaths, inspectPaths, writeOutput } from "./pipeline.js";
 import type { TargetId } from "./types.js";
 import { ALL_TARGETS } from "./writers.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 interface CliOptions {
-  command: "inspect" | "preview" | "convert" | "formats" | "help" | "version";
+  command: "inspect" | "preview" | "convert" | "formats" | "guide" | "help" | "version";
   paths: string[];
   out: string;
   targets: TargetId[];
@@ -23,18 +24,26 @@ function helpText(): string {
 Move AI memory and chat history between assistants and coding agents.
 
 Usage:
+  memoryport
   memoryport [command] [options] <paths...>
+
+Run with no arguments in a terminal to start the guided setup.
+It asks for the export, shows what was detected, asks where the memory should go,
+shows a preview, and writes files only after you type yes.
 
 Commands:
   inspect    Detect export formats and summarize what MemoryPort can read
   preview    Convert in memory and show the files that would be written (default)
   convert    Same review as preview; add --write to save files
   formats    List supported sources and targets, with verification notes
+  guide      Start the guided setup
+  mcp        Start the local MCP server on stdio
 
 Options:
   -o, --out <dir>         Output directory (default: ./memoryport-out)
-  -t, --target <list>     portable, claude-code, codex, openclaw, hermes, or all
+  -t, --target <list>     One or more targets, or all
                           Default: all
+      --all               Write every supported target
       --write             Write files. Without this flag, nothing is saved
       --no-transcripts    Skip conversation Markdown files
       --json              Print machine-readable JSON
@@ -42,13 +51,15 @@ Options:
   -v, --version           Show the version
 
 Examples:
+  memoryport
   memoryport inspect ./chatgpt-export.zip
-  memoryport preview ./chatgpt-export.zip ./claude-export
-  memoryport convert ./gemini-takeout.zip --target openclaw --write --out ./memory
+  memoryport preview ./grok-export.zip ./claude-export
+  memoryport convert ./gemini-takeout.zip --all --write --out ./memory
+  memoryport mcp
 
 Privacy:
-  MemoryPort runs locally. It makes no network calls and writes nothing unless you pass --write.
-  Secrets and obvious personal identifiers are redacted, and the preview includes a redaction report.
+  MemoryPort runs locally. It makes no network calls and writes nothing unless you pass --write
+  or confirm the guided save. Secrets and obvious personal identifiers are redacted.
 `;
 }
 
@@ -78,7 +89,7 @@ export function parseArgs(argv: string[]): CliOptions {
   };
 
   const args = [...argv];
-  if (args[0] && !args[0].startsWith("-") && ["inspect", "preview", "convert", "formats", "help"].includes(args[0])) {
+  if (args[0] && !args[0].startsWith("-") && ["inspect", "preview", "convert", "formats", "guide", "help"].includes(args[0])) {
     options.command = args.shift() as CliOptions["command"];
   }
 
@@ -89,6 +100,8 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (arg === "-v" || arg === "--version") options.command = "version";
     else if (arg === "--write") options.write = true;
     else if (arg === "--json") options.json = true;
+    else if (arg === "--all") options.targets = [...ALL_TARGETS];
+    else if (arg === "--guide") options.command = "guide";
     else if (arg === "--no-transcripts") options.includeTranscripts = false;
     else if (arg === "-o" || arg === "--out") {
       const value = args.shift();
@@ -114,16 +127,13 @@ function printInspect(paths: string[], json: boolean): void {
     console.log(JSON.stringify({ imports }, null, 2));
     return;
   }
-  console.log("MemoryPort inspect");
+  console.log("MemoryPort looked at your files.");
   console.log("");
   for (const item of imports) {
     console.log(`- ${item.inputPath}`);
-    console.log(`  source: ${item.source}`);
-    console.log(`  format: ${item.format}`);
-    console.log(`  verification: ${item.verification}`);
-    console.log(`  conversations: ${item.conversations.length}`);
-    console.log(`  memories: ${item.memories.length}`);
-    for (const warning of item.warnings) console.log(`  warning: ${warning}`);
+    console.log(`  This looks like ${item.source} (${item.format}, ${item.verification}).`);
+    console.log(`  Found ${item.conversations.length} conversations and ${item.memories.length} memory notes.`);
+    for (const warning of item.warnings) console.log(`  Note: ${warning}`);
   }
 }
 
@@ -155,7 +165,7 @@ function printPreview(paths: string[], options: CliOptions, wrote: boolean): voi
     return;
   }
 
-  console.log(wrote ? "MemoryPort convert" : "MemoryPort preview (dry run — nothing written)");
+  console.log(wrote ? "MemoryPort saved the converted memory files." : "MemoryPort preview. Nothing was written.");
   console.log("");
   console.log("Sources");
   for (const item of result.bundle.imports) {
@@ -164,7 +174,7 @@ function printPreview(paths: string[], options: CliOptions, wrote: boolean): voi
     );
   }
   console.log("");
-  console.log("Merged");
+  console.log("After merging");
   console.log(`  conversations: ${result.bundle.conversations.length}`);
   console.log(`  memories: ${result.bundle.memories.length}`);
   console.log(`  duplicates removed: ${result.bundle.duplicatesRemoved}`);
@@ -177,17 +187,29 @@ function printPreview(paths: string[], options: CliOptions, wrote: boolean): voi
   for (const file of result.files) console.log(`  ${file.relativePath}`);
   if (result.warnings.length) {
     console.log("");
-    console.log("Warnings");
+    console.log("Notes");
     for (const warning of result.warnings) console.log(`  ${warning}`);
   }
   if (!wrote) {
     console.log("");
-    console.log("Review the preview, then re-run with --write to save these files.");
+    console.log("Review this preview, then re-run with --write to save these files.");
   }
 }
 
-export function run(argv: string[]): number {
+export async function run(argv: string[]): Promise<number> {
   try {
+    if (argv[0] === "mcp") {
+      const { startMcpServer } = await import("./mcp.js");
+      startMcpServer();
+      await new Promise(() => {});
+      return 0;
+    }
+    if (argv.length === 0) {
+      if (process.stdin.isTTY) return await runGuide();
+      console.error("MemoryPort needs an export path when it is not running in a terminal.\n");
+      console.log(helpText());
+      return 1;
+    }
     const options = parseArgs(argv);
     if (options.command === "help") {
       console.log(helpText());
@@ -200,6 +222,9 @@ export function run(argv: string[]): number {
     if (options.command === "formats") {
       console.log(formatCatalogText());
       return 0;
+    }
+    if (options.command === "guide") {
+      return await runGuide();
     }
     if (options.paths.length === 0) {
       console.error("MemoryPort needs at least one export path.\n");
@@ -234,5 +259,5 @@ export function run(argv: string[]): number {
   }
 }
 
-const exitCode = run(process.argv.slice(2));
+const exitCode = await run(process.argv.slice(2));
 process.exitCode = exitCode;

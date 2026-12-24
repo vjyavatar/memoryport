@@ -6,7 +6,7 @@ From the repository root, after `npm install && npm run build`:
 
 ```bash
 node dist/cli.js preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
-node dist/cli.js convert examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini --write --out ./memoryport-out
+node dist/cli.js convert examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini --all --write --out ./memoryport-out
 ```
 
 The Spring CLI can preview the same files after `mvn -f spring/pom.xml -DskipTests package`:

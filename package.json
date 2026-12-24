@@ -1,6 +1,6 @@
 {
   "name": "memoryport",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Move AI memory and chat history between assistants and coding agents. Local only.",
   "license": "MIT",
   "type": "module",
@@ -12,7 +12,8 @@
     "README.md",
     "LICENSE",
     "docs",
-    "skills"
+    "skills",
+    "server.json"
   ],
   "engines": {
     "node": ">=20"
@@ -32,7 +33,12 @@
     "cli"
   ],
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
   }
 }

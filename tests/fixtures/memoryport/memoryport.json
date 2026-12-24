@@ -1,0 +1,18 @@
+{
+  "format": "memoryport",
+  "version": 1,
+  "conversations": [
+    {
+      "id": "mp-1",
+      "title": "Round trip",
+      "source": "memoryport",
+      "messages": [
+        {"role": "user", "text": "Remember that the shed key hangs by the door."},
+        {"role": "assistant", "text": "Noted."}
+      ]
+    }
+  ],
+  "memories": [
+    {"text": "The shed key hangs by the door.", "kind": "fact", "source": "memoryport"}
+  ]
+}

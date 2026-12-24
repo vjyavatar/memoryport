@@ -59,7 +59,22 @@ export interface OutputFile {
   contents: string;
 }
 
-export type TargetId = "portable" | "claude-code" | "codex" | "openclaw" | "hermes";
+export type TargetId =
+  | "portable"
+  | "portable-json"
+  | "claude-code"
+  | "codex"
+  | "openclaw"
+  | "hermes"
+  | "cursor"
+  | "gemini-cli"
+  | "github-copilot"
+  | "windsurf"
+  | "cline"
+  | "roo"
+  | "continue"
+  | "aider"
+  | "grok-build";
 
 export interface ConvertOptions {
   targets: TargetId[];

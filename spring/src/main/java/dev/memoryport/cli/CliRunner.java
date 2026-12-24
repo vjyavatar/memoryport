@@ -58,6 +58,9 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 		List<String> args = new ArrayList<>(List.of(rawArgs));
 		args.removeIf(arg -> arg.startsWith("--spring.") || arg.startsWith("--memoryport."));
 		String command = "preview";
+		if (!args.isEmpty() && args.get(0).equals("mcp")) {
+			return 0;
+		}
 		if (!args.isEmpty() && !args.get(0).startsWith("-")
 				&& List.of("inspect", "preview", "convert", "formats", "help").contains(args.get(0))) {
 			command = args.remove(0);
@@ -73,11 +76,12 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 			switch (arg) {
 				case "-h", "--help" -> command = "help";
 				case "-v", "--version" -> {
-					System.out.println("0.1.0");
+					System.out.println("0.2.0");
 					return 0;
 				}
 				case "--write" -> write = true;
 				case "--enrich" -> enrich = true;
+				case "--all" -> targets = new ArrayList<>(MemoryWriter.ALL_TARGETS);
 				case "--no-transcripts" -> transcripts = false;
 				case "-o", "--out" -> out = Path.of(requireValue(args, ++i, "--out"));
 				case "-t", "--target" -> targets = parseTargets(requireValue(args, ++i, "--target"));
@@ -205,21 +209,24 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 
 	private static String help() {
 		return """
-				MemoryPort Spring 0.1.0
+				MemoryPort Spring 0.2.0
 				Local Spring Boot CLI for AI memory migration. Spring AI enrichment is optional and off by default.
 
 				Usage:
 				  java -jar memoryport-spring.jar [command] [options] <paths...>
+				  java -jar memoryport-spring.jar mcp
 
 				Commands:
 				  inspect    Detect export formats and summarize what MemoryPort can read
 				  preview    Convert in memory and show the files that would be written (default)
 				  convert    Same review as preview; add --write to save files
 				  formats    List supported sources and targets
+				  mcp        Start the local MCP server on stdio
 
 				Options:
 				  -o, --out <dir>         Output directory (default: ./memoryport-out)
-				  -t, --target <list>     portable, claude-code, codex, openclaw, hermes, or all
+				  -t, --target <list>     One or more targets, or all. Default: all
+				      --all               Write every supported target
 				      --write             Write files. Without this flag, nothing is saved
 				      --enrich            Optional Spring AI step that turns conversations into memory entries
 				      --no-transcripts    Skip conversation Markdown files
@@ -235,15 +242,16 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 				MemoryPort Spring formats
 
 				Sources
-				- chatgpt: observed conversations.json / conversations-N.json, optional observed memory file
-				- claude: observed conversations.json, memories.json, projects.json
-				- gemini: observed Takeout MyActivity.json
-				- generic-json and markdown: fallback importers
+				- chatgpt, claude, gemini, grok, copilot, perplexity, deepseek, mistral, meta-ai, pi, character-ai
+				- cursor and other agent rule files
+				- memoryport portable JSON
+				- generic-json, markdown, csv, and html fallbacks
 
 				Targets
-				- portable, claude-code, codex, openclaw, hermes
+				- portable, portable-json, claude-code, codex, openclaw, hermes
+				- cursor, gemini-cli, github-copilot, windsurf, cline, roo, continue, aider, grok-build
 
-				See docs/sources.md, docs/targets.md, and docs/spring.md.
+				See docs/sources.md, docs/targets.md, docs/spring.md, and docs/mcp.md.
 				""";
 	}
 

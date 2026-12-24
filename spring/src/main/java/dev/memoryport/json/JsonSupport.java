@@ -76,7 +76,7 @@ public final class JsonSupport {
 		return html.replaceAll("(?is)<script[\\s\\S]*?</script>", " ")
 			.replaceAll("(?is)<style[\\s\\S]*?</style>", " ")
 			.replaceAll("(?i)<br\\s*/?>", "\n")
-			.replaceAll("(?i)</p>", "\n")
+			.replaceAll("(?i)</(?:p|div|li|h[1-6]|tr|section|article|header|blockquote)>", "\n")
 			.replaceAll("<[^>]+>", " ")
 			.replace("&nbsp;", " ")
 			.replace("&amp;", "&")

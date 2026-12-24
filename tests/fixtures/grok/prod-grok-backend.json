@@ -1,0 +1,17 @@
+{
+  "conversations": [
+    {
+      "conversation": {
+        "id": "grok-synth-1",
+        "title": "Balcony herbs",
+        "create_time": "2026-04-02T10:00:00.000Z",
+        "modify_time": "2026-04-02T10:05:00.000Z"
+      },
+      "responses": [
+        {"response": {"sender": "human", "message": "I prefer short watering notes for balcony herbs.", "create_time": {"$date": {"$numberLong": "1775124000000"}}}},
+        {"response": {"sender": "ASSISTANT", "message": "Water the basil when the top inch of soil is dry.", "create_time": {"$date": {"$numberLong": "1775124060000"}}}},
+        {"response": {"sender": "grok-4", "message": "Keep the pots out of the hottest afternoon sun.", "create_time": {"$date": {"$numberLong": "1775124120000"}}}}
+      ]
+    }
+  ]
+}

@@ -28,13 +28,35 @@ public final class ExportParser {
 	private ExportParser() {
 	}
 
-	public static SourceImport parseFile(String inputPath, String fileName, String text) {
+	public static SourceImport parseFile(String inputPath, String relativePath, String fileName, String text) {
 		String lower = fileName.toLowerCase(Locale.ROOT);
-		String label = inputPath + ":" + fileName;
+		String label = inputPath + ":" + relativePath;
 		if (lower.equals("user.json") || lower.equals("users.json") || lower.equals("message_feedback.json")) {
 			return new SourceImport(label, "account-metadata", "skipped-account-file", "observed-export", List.of(),
 					List.of(), List.of(fileName
 							+ ": skipped account metadata so emails, names, and phone numbers from the export profile are not copied into memory files."));
+		}
+		if (ExtraParsers.isRulePath(relativePath, fileName)) {
+			return withExtracted(ExtraParsers.parseRule(text, label));
+		}
+		if (lower.endsWith(".csv")) {
+			SourceImport csv = ExtraParsers.parseCopilotCsv(text, label);
+			if (csv != null) {
+				return withExtracted(csv);
+			}
+			String trimmed = text.trim();
+			List<MemoryFact> memories = trimmed.isEmpty() ? List.of()
+					: List.of(new MemoryFact(trimmed, "fact", "generic-csv", null));
+			return new SourceImport(label, "generic-csv", "generic-csv", "generic", List.of(), memories, List.of(
+					label + ": CSV headers were not a recognized Copilot export. The file was kept as one generic note."));
+		}
+		if (lower.endsWith(".html") || lower.endsWith(".htm")) {
+			if (text.toLowerCase(Locale.ROOT).contains("meta ai")
+					|| text.toLowerCase(Locale.ROOT).contains("conversation with meta ai")) {
+				return withExtracted(ExtraParsers.parseMetaAiHtml(text, label));
+			}
+			return new SourceImport(label, "generic-html", "generic-html", "generic", List.of(), List.of(),
+					List.of(label + ": HTML file was not recognized as a Meta AI conversation export and was skipped."));
 		}
 		if (lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".txt")) {
 			String trimmed = text.trim();
@@ -56,6 +78,18 @@ public final class ExportParser {
 		}
 		String format = detect(root, fileName);
 		SourceImport imported = switch (format) {
+			case "memoryport-json" -> ExtraParsers.parseMemoryPort(root, label);
+			case "pi-history" -> ExtraParsers.parsePi(root, label);
+			case "grok-backend" -> ExtraParsers.parseGrok(root, label);
+			case "perplexity-conversations" -> ExtraParsers.parsePerplexity(root, label);
+			case "deepseek-session" -> ExtraParsers.parseDeepSeekSession(root, label);
+			case "deepseek-conversations" -> ExtraParsers.parseDeepSeekLegacy(root, label);
+			case "deepseek-manifest", "deepseek-index" -> new SourceImport(label, "deepseek", format, "official-docs",
+					List.of(), List.of(),
+					List.of(label + ": DeepSeek export index file. Conversations are read from chat_sessions JSON files."));
+			case "mistral-chat" -> ExtraParsers.parseMistral(root, label, fileName);
+			case "meta-ai-json" -> ExtraParsers.parseMetaAiJson(root, label);
+			case "character-ai-messages" -> ExtraParsers.parseCharacterAi(root, label);
 			case "chatgpt-conversations" -> parseChatGpt(root, label);
 			case "chatgpt-memory" -> parseChatGptMemory(root, label);
 			case "claude-conversations" -> parseClaude(root, label);
@@ -73,8 +107,48 @@ public final class ExportParser {
 				imported.conversations(), memories, imported.warnings());
 	}
 
+	private static SourceImport withExtracted(SourceImport imported) {
+		List<MemoryFact> memories = new ArrayList<>(imported.memories());
+		memories.addAll(extractPreferences(imported.conversations()));
+		return new SourceImport(imported.inputPath(), imported.source(), imported.format(), imported.verification(),
+				imported.conversations(), memories, imported.warnings());
+	}
+
 	static String detect(JsonNode root, String fileName) {
 		List<JsonNode> items = JsonSupport.array(root);
+		if (ExtraParsers.looksLikeMemoryPort(root)) {
+			return "memoryport-json";
+		}
+		if (ExtraParsers.looksLikePi(root)) {
+			return "pi-history";
+		}
+		if (ExtraParsers.looksLikeGrok(root)) {
+			return "grok-backend";
+		}
+		if (ExtraParsers.looksLikePerplexity(root, fileName)) {
+			return "perplexity-conversations";
+		}
+		if (ExtraParsers.looksLikeDeepSeekSession(root)) {
+			return "deepseek-session";
+		}
+		if (ExtraParsers.looksLikeDeepSeekLegacy(root)) {
+			return "deepseek-conversations";
+		}
+		if (ExtraParsers.looksLikeMistral(root, fileName)) {
+			return "mistral-chat";
+		}
+		if (ExtraParsers.looksLikeMetaAiJson(root)) {
+			return "meta-ai-json";
+		}
+		if (ExtraParsers.looksLikeCharacterAi(root, fileName)) {
+			return "character-ai-messages";
+		}
+		if (JsonSupport.isObject(root) && root.has("export_format_version") && fileName.equalsIgnoreCase("manifest.json")) {
+			return "deepseek-manifest";
+		}
+		if (fileName.equalsIgnoreCase("chat_session_index.json") && items.stream().allMatch(item -> item.has("id"))) {
+			return "deepseek-index";
+		}
 		if (items.stream().anyMatch(ExportParser::looksLikeChatGpt)) {
 			return "chatgpt-conversations";
 		}

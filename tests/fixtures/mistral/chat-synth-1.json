@@ -1,0 +1,5 @@
+[
+  {"chatId": "synth-1", "id": "m1", "role": "user", "content": "I prefer metric units in garden plans.", "createdAt": "2026-04-05T12:00:00Z"},
+  {"chatId": "synth-1", "id": "m2", "role": "assistant", "content": "", "contentChunks": [{"type": "text", "text": "Use centimeters for pot spacing."}, {"type": "tool_call", "text": "hidden tool"}], "createdAt": "2026-04-05T12:00:05Z"},
+  {"chatId": "synth-1", "id": "m3", "role": "system", "content": "system note", "createdAt": "2026-04-05T12:00:06Z"}
+]

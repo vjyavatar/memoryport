@@ -1,6 +1,6 @@
 # Spring AI module
 
-The `spring/` directory is a Java 21 Spring Boot CLI that performs the same local memory migration as the TypeScript CLI. It reads ChatGPT, Claude, and Gemini exports plus generic JSON and Markdown, merges and deduplicates them, redacts secrets and personal identifiers, previews by default, and writes files only when you pass `--write`.
+The `spring/` directory is a Java 21 Spring Boot CLI that performs the same local memory migration as the TypeScript CLI. It reads the same sources, writes the same targets, accepts ZIP and `.tgz` archives, supports `--all`, merges and deduplicates exports, redacts secrets and personal identifiers, previews by default, and writes files only when you pass `--write`. The same jar can start the MCP server with the `mcp` command.
 
 Spring AI is used only for an optional enrichment step. That step is off by default. The default command needs no API key and makes no model call.
 
@@ -40,6 +40,8 @@ java -jar spring/target/memoryport-spring.jar --help
 java -jar spring/target/memoryport-spring.jar inspect examples/synthetic/chatgpt
 java -jar spring/target/memoryport-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
 java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt --target portable,hermes --write --out ./memoryport-out
+java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt --all --write --out ./memoryport-out
+java -jar spring/target/memoryport-spring.jar mcp
 ```
 
 Commands match the TypeScript CLI:
@@ -50,20 +52,33 @@ Commands match the TypeScript CLI:
 | `preview` | Default. Merge, redact, and list files that would be written. Writes nothing. |
 | `convert` | Same review as preview. Saves files only with `--write`. |
 | `formats` | List sources and targets. |
+| `mcp` | Start the local MCP server on stdio. |
 
 Options:
 
 | Option | Meaning |
 | --- | --- |
 | `-o, --out <dir>` | Output directory. Default: `./memoryport-out` |
-| `-t, --target <list>` | `portable`, `claude-code`, `codex`, `openclaw`, `hermes`, or `all` |
+| `-t, --target <list>` | One or more target ids from [Supported targets](targets.md), or `all` |
+| `--all` | Write every supported target |
 | `--write` | Save files. Required for any write |
 | `--no-transcripts` | Skip conversation Markdown files |
 | `--enrich` | Optional Spring AI step. Off unless you pass this flag |
 
 `preview --write` is rejected. Use `convert --write` to save files.
 
-Sources and targets are the same catalog described in [Supported sources](sources.md) and [Supported targets](targets.md). Vendor JSON layouts are labeled observed exports. Generic JSON and Markdown are fallbacks.
+Sources and targets are the same catalog described in [Supported sources](sources.md) and [Supported targets](targets.md). Vendor JSON layouts are labeled observed exports unless a source note says the layout is published. Generic JSON, Markdown, CSV, and HTML are fallbacks.
+
+## MCP server
+
+`java -jar spring/target/memoryport-spring.jar mcp` starts the Spring AI MCP server on stdio. The implementation uses Spring AI 2.1.1 `spring-ai-starter-mcp-server` and the `@McpTool` / `@McpToolParam` annotations in `org.springframework.ai.mcp.annotation`.
+
+Checked-in properties keep the MCP server off during ordinary CLI commands:
+
+- `spring.ai.mcp.server.enabled=false`
+- `spring.ai.mcp.server.stdio=false`
+
+The `mcp` command turns those on for that process only. STDIO is not network-accessible. The tools match the TypeScript server: `list_formats`, `inspect_export`, `preview_conversion`, and `convert_memory`. `convert_memory` writes only when `write` is `true`. See [MCP server](mcp.md).
 
 ## Default privacy
 
@@ -120,11 +135,12 @@ spring.ai.ollama.init.pull-model-strategy=never
 
 Keep `spring.ai.model.embedding=none` and `spring.ai.model.decision=none` unless you intentionally want those Ollama models. MemoryPort does not use embeddings or decision models. The disable properties are documented in [Ollama Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings/ollama-embeddings.html) and [Ollama Decision](https://docs.spring.io/spring-ai/reference/api/decision/ollama-decision.html).
 
-A remote Spring AI chat model can be enabled the same way, by setting `spring.ai.model.chat` to that provider and adding the matching starter and credentials. The checked-in module does not include those starters. Any such setup sends the redacted transcript to that provider when `--enrich` is used.
+Enrichment uses the Spring AI `ChatModel` bean that is configured. The checked-in module includes the Ollama starter and leaves chat off. To use another Spring AI chat provider, add that provider's starter, set `spring.ai.model.chat` to the provider name, and supply the credentials that provider requires. Spring AI documents chat models for OpenAI, Anthropic, Ollama, and other providers. MemoryPort does not hard-code one vendor. Any remote model receives the redacted transcript when `--enrich` is used.
 
 ## Limits
 
-- The Spring CLI does not print `--json` output.
+- The Spring CLI does not print `--json` output and does not include the interactive guided setup. Use the TypeScript CLI for guided mode.
+- The Spring MCP server is stdio-only and stays off unless the process is started with `mcp`.
 - Enrichment quality depends on the configured model. The tool still redacts the result, but a model can invent or omit facts.
 - Enrichment is capped at 12 conversations.
 - The same export-format limits in [Supported sources](sources.md) apply.

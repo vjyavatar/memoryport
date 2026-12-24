@@ -144,7 +144,7 @@ describe("cli", () => {
     const dir = mkdtempSync(join(tmpdir(), "memoryport-preview-"));
     const result = cli(["preview", join(fixtures, "chatgpt"), "--out", dir]);
     assert.equal(result.status, 0);
-    assert.match(result.stdout, /dry run/);
+    assert.match(result.stdout, /Nothing was written/);
     assert.match(result.stdout, /--write/);
     assert.equal(existsSync(join(dir, "portable/MEMORY.md")), false);
   });

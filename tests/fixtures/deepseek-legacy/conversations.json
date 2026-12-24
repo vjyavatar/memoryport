@@ -1,0 +1,13 @@
+[
+  {
+    "id": "ds-legacy-1",
+    "title": "Legacy DeepSeek chat",
+    "inserted_at": "2025-01-02T00:00:00Z",
+    "updated_at": "2025-01-02T00:05:00Z",
+    "mapping": {
+      "root": {"id": "root", "parent": null, "children": ["1"], "message": null},
+      "1": {"id": "1", "parent": "root", "children": ["2"], "message": {"inserted_at": "2025-01-02T00:00:01Z", "fragments": [{"type": "REQUEST", "content": "Call me Sam in garden notes."}]}},
+      "2": {"id": "2", "parent": "1", "children": [], "message": {"inserted_at": "2025-01-02T00:00:04Z", "fragments": [{"type": "THINK", "content": "skip this"}, {"type": "RESPONSE", "content": "I will use Sam in the notes."}]}}
+    }
+  }
+]

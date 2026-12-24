@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
+import { readTarGz } from "./tar.js";
 import { readZip } from "./zip.js";
 
 export interface LoadedFile {
@@ -8,7 +9,7 @@ export interface LoadedFile {
   text: string;
 }
 
-const TEXT_EXT = new Set([".json", ".md", ".markdown", ".txt"]);
+const TEXT_EXT = new Set([".json", ".md", ".markdown", ".txt", ".csv", ".html", ".htm", ".mdc"]);
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 function isTextName(name: string): boolean {
@@ -39,6 +40,16 @@ function walkDir(root: string, dir: string, out: LoadedFile[]): void {
   }
 }
 
+function fromArchive(entries: Array<{ name: string; data: Buffer }>): LoadedFile[] {
+  return entries
+    .filter((entry) => isTextName(entry.name))
+    .map((entry) => ({
+      path: entry.name,
+      name: basename(entry.name),
+      text: decode(entry.data, entry.name),
+    }));
+}
+
 export function loadInput(inputPath: string): LoadedFile[] {
   const stat = statSync(inputPath);
   if (stat.isDirectory()) {
@@ -50,18 +61,14 @@ export function loadInput(inputPath: string): LoadedFile[] {
 
   const lower = inputPath.toLowerCase();
   if (lower.endsWith(".zip")) {
-    const entries = readZip(readFileSync(inputPath));
-    return entries
-      .filter((entry) => isTextName(entry.name))
-      .map((entry) => ({
-        path: entry.name,
-        name: basename(entry.name),
-        text: decode(entry.data, entry.name),
-      }));
+    return fromArchive(readZip(readFileSync(inputPath)));
+  }
+  if (lower.endsWith(".tgz") || lower.endsWith(".tar.gz")) {
+    return fromArchive(readTarGz(readFileSync(inputPath)));
   }
 
   if (!isTextName(inputPath)) {
-    throw new Error(`Unsupported file type: ${inputPath}. Use a ZIP, folder, JSON, or Markdown file.`);
+    throw new Error(`Unsupported file type: ${inputPath}. Use a ZIP, .tgz, folder, JSON, CSV, HTML, Markdown, or text file.`);
   }
   return [
     {

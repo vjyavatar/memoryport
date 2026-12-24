@@ -6,9 +6,22 @@ The TypeScript CLI uses:
 memoryport [command] [options] <paths...>
 ```
 
-The Spring CLI uses the same command names. Its extra `--enrich` flag and Java run instructions are in [Spring AI module](spring.md).
+Run `memoryport` with no arguments in a terminal to start the guided setup.
+
+The Spring CLI uses the same command names. Its extra `--enrich` flag and Java run instructions are in [Spring AI module](spring.md). The MCP server is documented in [MCP server](mcp.md).
 
 If you omit the command and pass paths, MemoryPort runs `preview`.
+
+## guide
+
+Starts the guided setup. The same setup starts when the CLI is run with no arguments and standard input is a terminal.
+
+The guide asks for a local export path, prints what was detected, asks for destinations, shows a preview, and writes files only after you type `yes`.
+
+```bash
+memoryport guide
+memoryport --guide
+```
 
 ## inspect
 
@@ -16,7 +29,7 @@ Detects each input and prints source, format, verification label, conversation c
 
 ```bash
 memoryport inspect ./chatgpt-export.zip
-memoryport inspect ./claude-export ./gemini-takeout
+memoryport inspect ./grok-export.tgz ./claude-export
 ```
 
 ## preview
@@ -33,7 +46,7 @@ Runs the same review as preview. Files are saved only when `--write` is present.
 
 ```bash
 memoryport convert ./chatgpt-export.zip --target portable,codex
-memoryport convert ./chatgpt-export.zip --target portable,codex --write --out ./memoryport-out
+memoryport convert ./gemini-takeout.zip --all --write --out ./memoryport-out
 ```
 
 ## formats
@@ -44,15 +57,25 @@ Lists supported sources and targets, including verification notes.
 memoryport formats
 ```
 
+## mcp
+
+Starts the local MCP server on stdio. MCP clients start this command themselves. See [MCP server](mcp.md).
+
+```bash
+memoryport mcp
+```
+
 ## Options
 
 | Option | Meaning |
 | --- | --- |
 | `-o, --out <dir>` | Output directory. Default: `./memoryport-out` |
-| `-t, --target <list>` | Comma-separated targets: `portable`, `claude-code`, `codex`, `openclaw`, `hermes`, or `all` |
+| `-t, --target <list>` | Comma-separated target ids, or `all`. Default: every target |
+| `--all` | Write every supported target |
 | `--write` | Save files. Required for any write |
 | `--no-transcripts` | Skip portable conversation Markdown files |
 | `--json` | Print machine-readable JSON |
+| `--guide` | Start the guided setup |
 | `-h, --help` | Show help |
 | `-v, --version` | Show version |
 

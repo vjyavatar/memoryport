@@ -1,0 +1,4 @@
+[
+  {"chat_id": "cai-synth-1", "candidate_id": "c1", "raw_content": "Hello from a synthetic character chat.", "create_time": "2026-04-08 10:00:00.000000+00:00"},
+  {"chat_id": "cai-synth-1", "candidate_id": "c2", "raw_content": "Second synthetic line.", "create_time": "2026-04-08 10:00:05.000000+00:00"}
+]

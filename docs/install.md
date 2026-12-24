@@ -10,6 +10,7 @@ cd memoryport
 npm install
 npm run build
 node dist/cli.js --help
+node dist/cli.js mcp
 ```
 
 Replace `<repository-url>` with the clone URL of the copy you are using.
@@ -38,6 +39,7 @@ This project does not publish to npm by itself. Until a publish happens, use the
 mvn -f spring/pom.xml test
 mvn -f spring/pom.xml -DskipTests package
 java -jar spring/target/memoryport-spring.jar --help
+java -jar spring/target/memoryport-spring.jar mcp
 ```
 
 The Spring tests do not need a model API key. The default Spring CLI does not call a model. Optional enrichment is described in [Spring AI module](spring.md).

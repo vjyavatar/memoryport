@@ -13,7 +13,7 @@
 
   <groupId>dev.memoryport</groupId>
   <artifactId>memoryport-spring</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <name>MemoryPort Spring AI</name>
   <description>Local Spring Boot CLI that migrates AI memory, with optional Spring AI enrichment.</description>
 
@@ -50,6 +50,10 @@
     <dependency>
       <groupId>org.springframework.ai</groupId>
       <artifactId>spring-ai-starter-model-ollama</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-starter-mcp-server</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

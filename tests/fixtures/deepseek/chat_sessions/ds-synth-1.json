@@ -1,0 +1,11 @@
+{
+  "id": "ds-synth-1",
+  "title": "Seed starting",
+  "current_message_id": 2,
+  "inserted_at": "2026-04-04T08:00:00.000Z",
+  "messages": [
+    {"id": 1, "parent_id": null, "role": "USER", "status": "FINISHED", "inserted_at": "2026-04-04T08:00:01.000Z", "fragments": [{"type": "REQUEST", "content": "I usually start tomatoes indoors in April."}]},
+    {"id": 2, "parent_id": 1, "role": "ASSISTANT", "status": "FINISHED", "inserted_at": "2026-04-04T08:00:08.000Z", "fragments": [{"type": "THINK", "content": "hidden reasoning"}, {"type": "RESPONSE", "content": "Use a bright window and keep the mix evenly moist."}]},
+    {"id": 3, "parent_id": 1, "role": "ASSISTANT", "status": "FINISHED", "inserted_at": "2026-04-04T08:00:09.000Z", "fragments": [{"type": "RESPONSE", "content": "abandoned branch"}]}
+  ]
+}

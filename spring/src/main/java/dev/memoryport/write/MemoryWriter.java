@@ -16,7 +16,9 @@ import dev.memoryport.model.Models.OutputFile;
 
 public final class MemoryWriter {
 
-	public static final List<String> ALL_TARGETS = List.of("portable", "claude-code", "codex", "openclaw", "hermes");
+	public static final List<String> ALL_TARGETS = List.of("portable", "portable-json", "claude-code", "codex", "openclaw",
+			"hermes", "cursor", "gemini-cli", "github-copilot", "windsurf", "cline", "roo", "continue", "aider",
+			"grok-build");
 
 	private MemoryWriter() {
 	}
@@ -30,6 +32,9 @@ public final class MemoryWriter {
 		Set<String> selected = new LinkedHashSet<>(targets);
 		if (selected.contains("portable")) {
 			files.addAll(portable(bundle, includeTranscripts));
+		}
+		if (selected.contains("portable-json")) {
+			files.add(portableJson(bundle));
 		}
 		if (selected.contains("claude-code")) {
 			files.addAll(claudeCode(bundle));
@@ -45,7 +50,111 @@ public final class MemoryWriter {
 			files.addAll(hermes.files());
 			warnings.addAll(hermes.warnings());
 		}
+		if (selected.contains("cursor")) {
+			files.addAll(cursor(bundle));
+		}
+		if (selected.contains("gemini-cli")) {
+			files.add(new OutputFile("gemini-cli/GEMINI.md", "# GEMINI.md\n\n" + memoryBody(bundle)));
+		}
+		if (selected.contains("github-copilot")) {
+			files.addAll(githubCopilot(bundle));
+		}
+		if (selected.contains("windsurf")) {
+			WriteResult windsurf = windsurf(bundle);
+			files.addAll(windsurf.files());
+			warnings.addAll(windsurf.warnings());
+		}
+		if (selected.contains("cline")) {
+			String body = memoryBody(bundle);
+			files.add(new OutputFile("cline/.clinerules/imported-memory.md", "# Imported memory\n\n" + body));
+			files.add(new OutputFile("cline/AGENTS.md", "# AGENTS.md\n\n" + body));
+		}
+		if (selected.contains("roo")) {
+			String body = memoryBody(bundle);
+			files.add(new OutputFile("roo/.roo/rules/imported-memory.md", "# Imported memory\n\n" + body));
+			files.add(new OutputFile("roo/AGENTS.md", "# AGENTS.md\n\n" + body));
+		}
+		if (selected.contains("continue")) {
+			files.add(new OutputFile("continue/.continue/rules/imported-memory.md",
+					"---\nname: Imported assistant memory\nalwaysApply: true\n---\n\n" + memoryBody(bundle)));
+		}
+		if (selected.contains("aider")) {
+			files.add(new OutputFile("aider/CONVENTIONS.md", "# Conventions\n\n" + memoryBody(bundle)));
+			files.add(new OutputFile("aider/.aider.conf.yml", "read: CONVENTIONS.md\n"));
+		}
+		if (selected.contains("grok-build")) {
+			files.addAll(grokBuild(bundle));
+		}
 		return new WriteResult(files, warnings);
+	}
+
+	private static String memoryBody(MergedBundle bundle) {
+		return "Imported by MemoryPort from local AI exports. Review before use.\n\n## Preferences and instructions\n\n"
+				+ bullets(preferenceTexts(bundle)).trim() + "\n\n## Facts and projects\n\n" + bullets(otherTexts(bundle)).trim()
+				+ "\n";
+	}
+
+	private static OutputFile portableJson(MergedBundle bundle) {
+		Map<String, Object> payload = new LinkedHashMap<>();
+		payload.put("format", "memoryport");
+		payload.put("version", 1);
+		payload.put("conversations", bundle.conversations());
+		payload.put("memories", bundle.memories());
+		try {
+			String json = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(payload);
+			return new OutputFile("portable-json/memoryport.json", json + "\n");
+		}
+		catch (RuntimeException ex) {
+			throw new IllegalStateException("Could not write portable JSON: " + ex.getMessage(), ex);
+		}
+	}
+
+	private static List<OutputFile> cursor(MergedBundle bundle) {
+		String body = memoryBody(bundle);
+		return List.of(
+				new OutputFile("cursor/.cursor/rules/imported-memory.mdc",
+						"---\ndescription: Imported assistant memory\nalwaysApply: true\n---\n\n" + body),
+				new OutputFile("cursor/AGENTS.md", "# AGENTS.md\n\n" + body));
+	}
+
+	private static List<OutputFile> githubCopilot(MergedBundle bundle) {
+		String body = memoryBody(bundle);
+		return List.of(new OutputFile("github-copilot/.github/copilot-instructions.md", body),
+				new OutputFile("github-copilot/AGENTS.md", "# AGENTS.md\n\n" + body),
+				new OutputFile("github-copilot/.github/instructions/imported-memory.instructions.md",
+						"---\napplyTo: \"**\"\n---\n\n" + body));
+	}
+
+	private static WriteResult windsurf(MergedBundle bundle) {
+		String body = memoryBody(bundle);
+		String rule = "---\ndescription: \"Imported assistant memory\"\ntrigger: always_on\n---\n\n" + body;
+		List<String> warnings = new ArrayList<>();
+		String clipped = clipPreservingLines(rule, 12000);
+		if (clipped.length() < rule.length()) {
+			warnings.add("Windsurf workspace rule was clipped to the 12,000-character limit published for .windsurf/rules files.");
+		}
+		String globalSource = "# Global rules\n\n" + body;
+		String global = clipPreservingLines(globalSource, 6000);
+		if (global.length() < globalSource.length()) {
+			warnings.add("Windsurf global rules were clipped to the 6,000-character limit published for global_rules.md.");
+		}
+		return new WriteResult(List.of(
+				new OutputFile("windsurf/.devin/rules/imported-memory.md", clipped.endsWith("\n") ? clipped : clipped + "\n"),
+				new OutputFile("windsurf/.devin/global_rules.md", global.endsWith("\n") ? global : global + "\n"),
+				new OutputFile("windsurf/.windsurf/rules/imported-memory.md",
+						clipped.endsWith("\n") ? clipped : clipped + "\n"),
+				new OutputFile("windsurf/.windsurf/global_rules.md", global.endsWith("\n") ? global : global + "\n"),
+				new OutputFile("windsurf/AGENTS.md", "# AGENTS.md\n\n" + body)), warnings);
+	}
+
+	private static List<OutputFile> grokBuild(MergedBundle bundle) {
+		String body = memoryBody(bundle);
+		return List.of(new OutputFile("grok-build/AGENTS.md", "# AGENTS.md\n\n" + body),
+				new OutputFile("grok-build/.grok/rules/imported-memory.md", "# Imported memory\n\n" + body),
+				new OutputFile("grok-build/.cursor/rules/imported-memory.mdc",
+						"---\ndescription: Imported assistant memory\nalwaysApply: true\n---\n\n" + body),
+				new OutputFile("grok-build/memory/MEMORY.md", "# Memory\n\n" + body),
+				new OutputFile("grok-build/memory-v2/topics/imported-memory.md", "# Imported memory\n\n" + body));
 	}
 
 	private static List<OutputFile> portable(MergedBundle bundle, boolean includeTranscripts) {
@@ -255,6 +364,13 @@ public final class MemoryWriter {
 			return flat;
 		}
 		return flat.substring(0, Math.max(0, max - 1)).trim() + "…";
+	}
+
+	private static String clipPreservingLines(String value, int max) {
+		if (value.length() <= max) {
+			return value;
+		}
+		return value.substring(0, Math.max(0, max - 1)).trim() + "…";
 	}
 
 	private static String slug(String value, String fallback) {

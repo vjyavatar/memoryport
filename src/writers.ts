@@ -285,11 +285,136 @@ function hermesFiles(bundle: MergedBundle): { files: OutputFile[]; warnings: str
   };
 }
 
+function memoryBody(bundle: MergedBundle): string {
+  const prefs = preferenceFacts(bundle.memories).map((memory) => memory.text);
+  const facts = otherFacts(bundle.memories).map((memory) => memory.text);
+  return [
+    "Imported by MemoryPort from local AI exports. Review before use.",
+    "",
+    "## Preferences and instructions",
+    "",
+    bullets(prefs).trimEnd(),
+    "",
+    "## Facts and projects",
+    "",
+    bullets(facts).trimEnd(),
+    "",
+  ].join("\n");
+}
+
+function portableJsonFiles(bundle: MergedBundle): OutputFile[] {
+  const payload = {
+    format: "memoryport",
+    version: 1,
+    conversations: bundle.conversations,
+    memories: bundle.memories,
+  };
+  return [{ relativePath: "portable-json/memoryport.json", contents: `${JSON.stringify(payload, null, 2)}\n` }];
+}
+
+function cursorFiles(bundle: MergedBundle): OutputFile[] {
+  const body = memoryBody(bundle);
+  return [
+    {
+      relativePath: "cursor/.cursor/rules/imported-memory.mdc",
+      contents: ["---", "description: Imported assistant memory", "alwaysApply: true", "---", "", body].join("\n"),
+    },
+    { relativePath: "cursor/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+  ];
+}
+
+function geminiCliFiles(bundle: MergedBundle): OutputFile[] {
+  return [{ relativePath: "gemini-cli/GEMINI.md", contents: `# GEMINI.md\n\n${memoryBody(bundle)}` }];
+}
+
+function githubCopilotFiles(bundle: MergedBundle): OutputFile[] {
+  const body = memoryBody(bundle);
+  return [
+    { relativePath: "github-copilot/.github/copilot-instructions.md", contents: body },
+    { relativePath: "github-copilot/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+    {
+      relativePath: "github-copilot/.github/instructions/imported-memory.instructions.md",
+      contents: ["---", 'applyTo: "**"', "---", "", body].join("\n"),
+    },
+  ];
+}
+
+function windsurfFiles(bundle: MergedBundle): { files: OutputFile[]; warnings: string[] } {
+  const body = memoryBody(bundle);
+  const rule = ["---", 'description: "Imported assistant memory"', "trigger: always_on", "---", "", body].join("\n");
+  const warnings: string[] = [];
+  const clipped = clip(rule, 12000);
+  if (clipped.length < rule.length) {
+    warnings.push("Windsurf workspace rule was clipped to the 12,000-character limit published for .windsurf/rules files.");
+  }
+  const global = clip(`# Global rules\n\n${body}`, 6000);
+  if (global.length < `# Global rules\n\n${body}`.length) {
+    warnings.push("Windsurf global rules were clipped to the 6,000-character limit published for global_rules.md.");
+  }
+  return {
+    files: [
+      { relativePath: "windsurf/.devin/rules/imported-memory.md", contents: clipped.endsWith("\n") ? clipped : `${clipped}\n` },
+      { relativePath: "windsurf/.devin/global_rules.md", contents: global.endsWith("\n") ? global : `${global}\n` },
+      { relativePath: "windsurf/.windsurf/rules/imported-memory.md", contents: clipped.endsWith("\n") ? clipped : `${clipped}\n` },
+      { relativePath: "windsurf/.windsurf/global_rules.md", contents: global.endsWith("\n") ? global : `${global}\n` },
+      { relativePath: "windsurf/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+    ],
+    warnings,
+  };
+}
+
+function clineFiles(bundle: MergedBundle): OutputFile[] {
+  const body = memoryBody(bundle);
+  return [
+    { relativePath: "cline/.clinerules/imported-memory.md", contents: `# Imported memory\n\n${body}` },
+    { relativePath: "cline/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+  ];
+}
+
+function rooFiles(bundle: MergedBundle): OutputFile[] {
+  const body = memoryBody(bundle);
+  return [
+    { relativePath: "roo/.roo/rules/imported-memory.md", contents: `# Imported memory\n\n${body}` },
+    { relativePath: "roo/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+  ];
+}
+
+function continueFiles(bundle: MergedBundle): OutputFile[] {
+  return [
+    {
+      relativePath: "continue/.continue/rules/imported-memory.md",
+      contents: ["---", "name: Imported assistant memory", "alwaysApply: true", "---", "", memoryBody(bundle)].join("\n"),
+    },
+  ];
+}
+
+function aiderFiles(bundle: MergedBundle): OutputFile[] {
+  return [
+    { relativePath: "aider/CONVENTIONS.md", contents: `# Conventions\n\n${memoryBody(bundle)}` },
+    { relativePath: "aider/.aider.conf.yml", contents: "read: CONVENTIONS.md\n" },
+  ];
+}
+
+function grokBuildFiles(bundle: MergedBundle): OutputFile[] {
+  const body = memoryBody(bundle);
+  return [
+    { relativePath: "grok-build/AGENTS.md", contents: `# AGENTS.md\n\n${body}` },
+    { relativePath: "grok-build/.grok/rules/imported-memory.md", contents: `# Imported memory\n\n${body}` },
+    {
+      relativePath: "grok-build/.cursor/rules/imported-memory.mdc",
+      contents: ["---", "description: Imported assistant memory", "alwaysApply: true", "---", "", body].join("\n"),
+    },
+    { relativePath: "grok-build/memory/MEMORY.md", contents: `# Memory\n\n${body}` },
+    { relativePath: "grok-build/memory-v2/topics/imported-memory.md", contents: `# Imported memory\n\n${body}` },
+  ];
+}
+
 export function writeTargets(bundle: MergedBundle, options: ConvertOptions): { files: OutputFile[]; warnings: string[] } {
   const files: OutputFile[] = [];
   const warnings: string[] = [];
   const targets = new Set<TargetId>(options.targets);
   if (targets.has("portable")) files.push(...portableFiles(bundle, options.includeTranscripts));
+  if (targets.has("portable-json")) files.push(...portableJsonFiles(bundle));
   if (targets.has("claude-code")) files.push(...claudeCodeFiles(bundle));
   if (targets.has("codex")) files.push(...codexFiles(bundle));
   if (targets.has("openclaw")) files.push(...openClawFiles(bundle));
@@ -298,7 +423,36 @@ export function writeTargets(bundle: MergedBundle, options: ConvertOptions): { f
     files.push(...hermes.files);
     warnings.push(...hermes.warnings);
   }
+  if (targets.has("cursor")) files.push(...cursorFiles(bundle));
+  if (targets.has("gemini-cli")) files.push(...geminiCliFiles(bundle));
+  if (targets.has("github-copilot")) files.push(...githubCopilotFiles(bundle));
+  if (targets.has("windsurf")) {
+    const windsurf = windsurfFiles(bundle);
+    files.push(...windsurf.files);
+    warnings.push(...windsurf.warnings);
+  }
+  if (targets.has("cline")) files.push(...clineFiles(bundle));
+  if (targets.has("roo")) files.push(...rooFiles(bundle));
+  if (targets.has("continue")) files.push(...continueFiles(bundle));
+  if (targets.has("aider")) files.push(...aiderFiles(bundle));
+  if (targets.has("grok-build")) files.push(...grokBuildFiles(bundle));
   return { files, warnings };
 }
 
-export const ALL_TARGETS: TargetId[] = ["portable", "claude-code", "codex", "openclaw", "hermes"];
+export const ALL_TARGETS: TargetId[] = [
+  "portable",
+  "portable-json",
+  "claude-code",
+  "codex",
+  "openclaw",
+  "hermes",
+  "cursor",
+  "gemini-cli",
+  "github-copilot",
+  "windsurf",
+  "cline",
+  "roo",
+  "continue",
+  "aider",
+  "grok-build",
+];

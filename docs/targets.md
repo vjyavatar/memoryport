@@ -1,6 +1,8 @@
 # Supported targets
 
-`memoryport formats` prints the same catalog. Default output writes every target under the output directory.
+`memoryport formats` prints the same catalog. Default output writes every target under the output directory. `--all` does the same explicitly.
+
+Any supported source can be written to any of these targets.
 
 ## Portable
 
@@ -15,6 +17,14 @@ Files:
 
 Use this when you want a reviewable Markdown bundle that is not tied to one agent.
 
+## Portable JSON
+
+Verification: MemoryPort's own layout.
+
+File: `portable-json/memoryport.json`, with `"format": "memoryport"`.
+
+This is a round-trip format for MemoryPort. It is not a vendor format.
+
 ## Claude Code
 
 Verification: official Claude Code memory docs.
@@ -23,70 +33,141 @@ Docs: [How Claude remembers your project](https://code.claude.com/docs/en/memory
 
 Files:
 
-- `claude-code/CLAUDE.md` — user-written instructions. Claude Code loads `CLAUDE.md` from the project or from `~/.claude/CLAUDE.md`.
-- `claude-code/memory/MEMORY.md` — index with one line per memory
-- `claude-code/memory/*.md` — topic files with `name`, `description`, and `type` frontmatter
+- `claude-code/CLAUDE.md`
+- `claude-code/memory/MEMORY.md`
+- `claude-code/memory/*.md` with `name`, `description`, and `type` frontmatter
 
-Official docs confirm:
-
-- auto memory lives in a directory with a `MEMORY.md` index and one topic file per memory
-- topic files record `type` as `user`, `feedback`, `project`, or `reference`
-- the first 200 lines or 25KB of `MEMORY.md` load at session start
-
-Official docs do not publish a character-level grammar for each index line. MemoryPort writes one Markdown link line per topic file.
-
-Copy `CLAUDE.md` to the location you want Claude Code to load. Copy the `memory/` directory only if you intend to seed auto memory, and review it first. Auto memory is normally written by Claude Code itself.
+Copy `CLAUDE.md` to the location you want Claude Code to load. Copy the `memory/` directory only if you intend to seed auto memory, and review it first.
 
 ## Codex
 
-Verification: official Codex docs for `AGENTS.md`, plus the public `openai/codex` memory consolidation template for local memory files.
-
-Docs:
-
-- [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
-- [Memories](https://learn.chatgpt.com/docs/customization/memories)
-- public template: `openai/codex` `codex-rs/memories/write/templates/memories/consolidation.md`
+Verification: official Codex docs for `AGENTS.md`, plus the public `openai/codex` memory consolidation template.
 
 Files:
 
-- `codex/AGENTS.md` — Codex reads `AGENTS.md` from the Codex home directory and from the project tree
-- `codex/memories/MEMORY.md` — handbook layout from the public consolidation template
-- `codex/memories/memory_summary.md` — first line is exactly `v1`, matching that template
+- `codex/AGENTS.md`
+- `codex/memories/MEMORY.md`
+- `codex/memories/memory_summary.md` — first line is exactly `v1`
 
-Official Codex docs say local memory files are generated state and should not be treated as the primary control surface. Prefer `AGENTS.md` for instructions you want Codex to follow every time. Review generated memory files before copying them into `~/.codex/memories` or `~/.codex/memories_v2`.
+Prefer `AGENTS.md` for instructions you want Codex to follow every time. Review generated memory files before copying them into the Codex memory directory.
 
 ## OpenClaw
 
 Verification: official OpenClaw docs.
-
-Docs:
-
-- [Agent workspace](https://docs.openclaw.ai/concepts/agent-workspace)
-- [Memory overview](https://docs.openclaw.ai/concepts/memory)
 
 Files:
 
 - `openclaw/AGENTS.md`
 - `openclaw/USER.md` — clipped to the documented 4,000-character budget
 - `openclaw/MEMORY.md`
-- `openclaw/memory/YYYY-MM-DD.md` — daily conversation summaries
+- `openclaw/memory/YYYY-MM-DD.md`
 
-Copy these into the OpenClaw workspace, default `~/.openclaw/workspace`, after review.
+Copy these into the OpenClaw workspace after review.
 
 ## Hermes
 
-Verification: official Hermes docs and public `NousResearch/hermes-agent` source.
-
-Docs: [Persistent Memory](https://hermesagent.com/docs/user-guide/features/memory) and the public Hermes memory store source, which joins entries with `\n§\n`.
+Verification: official Hermes docs and public Hermes memory store source.
 
 Files:
 
 - `hermes/memories/USER.md` — default 1,375-character limit
 - `hermes/memories/MEMORY.md` — default 2,200-character limit
 
-Entries are separated by `\n§\n`. If imported notes exceed a limit, MemoryPort keeps the entries that fit and reports how many were omitted.
+Entries are separated by a line containing only `§`. If imported notes exceed a limit, MemoryPort keeps the entries that fit and reports how many were omitted.
 
-Copy the files into `~/.hermes/memories/` after review.
+## Cursor
+
+Verification: official Cursor rules docs.
+
+Files:
+
+- `cursor/.cursor/rules/imported-memory.mdc` with `description` and `alwaysApply: true`
+- `cursor/AGENTS.md`
+
+Plain `.md` files in `.cursor/rules` are ignored by the Agents Window, so MemoryPort writes an `.mdc` rule. Copy the files into the project after review.
+
+## Gemini CLI
+
+Verification: official Gemini CLI docs.
+
+File: `gemini-cli/GEMINI.md`
+
+`/memory add` appends to `~/.gemini/GEMINI.md`. Copy or merge the generated file after review.
+
+## GitHub Copilot
+
+Verification: official GitHub Copilot docs.
+
+Files:
+
+- `github-copilot/.github/copilot-instructions.md`
+- `github-copilot/AGENTS.md`
+- `github-copilot/.github/instructions/imported-memory.instructions.md` with `applyTo: "**"`
+
+## Windsurf / Devin
+
+Verification: official Devin and Windsurf docs.
+
+Current docs prefer `.devin/rules`. Legacy `.windsurf/rules` is still read, so MemoryPort writes both layouts:
+
+- `windsurf/.devin/rules/imported-memory.md` and `windsurf/.windsurf/rules/imported-memory.md` with `trigger: always_on`
+- `windsurf/.devin/global_rules.md` and `windsurf/.windsurf/global_rules.md`
+- `windsurf/AGENTS.md`
+
+Older Windsurf docs list a 12,000-character workspace rule limit and a 6,000-character global rule limit. MemoryPort clips those files to those limits and reports when it does.
+
+## Cline
+
+Verification: official Cline docs.
+
+Files:
+
+- `cline/.clinerules/imported-memory.md`
+- `cline/AGENTS.md`
+
+Cline also documents `.cline/rules/`. Memory Bank is a separate documentation method. MemoryPort writes a rules file and does not invent Memory Bank project documents.
+
+## Roo Code
+
+Verification: official Roo Code docs.
+
+Files:
+
+- `roo/.roo/rules/imported-memory.md`
+- `roo/AGENTS.md`
+
+The Roo Code repository was archived on May 15, 2026. The documented layout is still written for existing installs.
+
+## Continue
+
+Verification: official Continue docs.
+
+File: `continue/.continue/rules/imported-memory.md` with `name` and `alwaysApply: true`.
+
+## Aider
+
+Verification: official Aider docs.
+
+Files:
+
+- `aider/CONVENTIONS.md`
+- `aider/.aider.conf.yml` with `read: CONVENTIONS.md`
+
+Aider loads that file with `--read` or with the config `read` setting.
+
+## Grok Build
+
+Verification: official Grok Build docs, plus public grok-build source for the experimental memory files.
+
+Files:
+
+- `grok-build/AGENTS.md`
+- `grok-build/.grok/rules/imported-memory.md`
+- `grok-build/.cursor/rules/imported-memory.mdc`
+- `grok-build/memory/MEMORY.md`
+- `grok-build/memory-v2/topics/imported-memory.md`
+
+Grok Build memory is off by default. Copy the memory files into the Grok home directory only if you enable memory.
 
 ## What is not claimed
 

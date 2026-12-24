@@ -83,7 +83,7 @@ public class ConversionService {
 		}
 		List<SourceImport> imports = new ArrayList<>();
 		for (LoadedFile file : files) {
-			SourceImport imported = ExportParser.parseFile(path.toString(), file.name(), file.text());
+			SourceImport imported = ExportParser.parseFile(path.toString(), file.path(), file.name(), file.text());
 			if (imported != null) {
 				imports.add(imported);
 			}
