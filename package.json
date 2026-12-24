@@ -3,6 +3,12 @@
   "version": "0.2.0",
   "description": "Move AI memory and chat history between assistants and coding agents. Local only.",
   "license": "MIT",
+  "mcpName": "io.github.vjyavatar/memoryport",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vjyavatar/memoryport.git"
+  },
+  "homepage": "https://github.com/vjyavatar/memoryport",
   "type": "module",
   "bin": {
     "memoryport": "./dist/cli.js"

@@ -150,7 +150,7 @@ Any of the clients above can start the Spring server instead of the TypeScript C
 
 ## Registry manifest
 
-`server.json` is prepared for a future MCP registry publish. It names the npm package `memoryport`, sets the stdio transport, and passes the `mcp` argument. This repository does not publish that manifest.
+`server.json` is prepared for a future MCP registry publish. It uses the name `io.github.vjyavatar/memoryport`, names the npm package `memoryport`, sets the stdio transport, and passes the `mcp` argument. `package.json` includes the matching `mcpName`. This repository does not publish that manifest. The npm package must be published before the registry can verify ownership.
 
 ## Ask the assistant
 

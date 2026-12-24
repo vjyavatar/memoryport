@@ -5,15 +5,13 @@ The TypeScript CLI requires Node.js 20 or newer. The Spring AI CLI requires Java
 ## From this repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/vjyavatar/memoryport.git
 cd memoryport
 npm install
 npm run build
 node dist/cli.js --help
 node dist/cli.js mcp
 ```
-
-Replace `<repository-url>` with the clone URL of the copy you are using.
 
 ## Local npx check
 

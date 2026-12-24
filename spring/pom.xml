@@ -16,6 +16,20 @@
   <version>0.2.0</version>
   <name>MemoryPort Spring AI</name>
   <description>Local Spring Boot CLI that migrates AI memory, with optional Spring AI enrichment.</description>
+  <url>https://github.com/vjyavatar/memoryport</url>
+
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:git:https://github.com/vjyavatar/memoryport.git</connection>
+    <developerConnection>scm:git:https://github.com/vjyavatar/memoryport.git</developerConnection>
+    <url>https://github.com/vjyavatar/memoryport</url>
+  </scm>
 
   <properties>
     <java.version>21</java.version>

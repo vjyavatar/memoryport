@@ -12,6 +12,8 @@ The repository contains:
 
 The TypeScript CLI and MCP server make no network calls, send no telemetry, and do not upload export data. The Spring CLI follows the same local default. Its optional `--enrich` step sends redacted conversation text to the chat model you configure, and only when you pass that flag.
 
+Public source: [https://github.com/vjyavatar/memoryport](https://github.com/vjyavatar/memoryport)
+
 ## Navigation guide
 
 - [Install](docs/install.md)

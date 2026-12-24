@@ -1,9 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.vijay-dhulipala/memoryport",
+  "name": "io.github.vjyavatar/memoryport",
   "title": "MemoryPort",
   "description": "Local MCP server that migrates AI memory between assistants.",
   "version": "0.2.0",
+  "repository": {
+    "url": "https://github.com/vjyavatar/memoryport",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/vjyavatar/memoryport",
   "packages": [
     {
       "registryType": "npm",
