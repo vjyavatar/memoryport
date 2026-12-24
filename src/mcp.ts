@@ -8,7 +8,7 @@ import { convertPaths, inspectPaths, writeOutput } from "./pipeline.js";
 import type { TargetId } from "./types.js";
 import { ALL_TARGETS } from "./writers.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 function textResult(value: unknown, isError = false) {
   return {
@@ -21,7 +21,7 @@ function localPaths(paths: string[]): string[] {
   if (paths.length === 0) throw new Error("Provide at least one local export path.");
   return paths.map((path) => {
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) {
-      throw new Error("MemoryPort reads local files only. Pass a file or folder path, not a URL.");
+      throw new Error("RecallFerry reads local files only. Pass a file or folder path, not a URL.");
     }
     const resolved = resolve(path);
     if (!existsSync(resolved)) throw new Error(`Path not found: ${resolved}`);
@@ -62,13 +62,13 @@ function summarize(paths: string[], targets: TargetId[], includeTranscripts: boo
   };
 }
 
-export function createMemoryPortServer(): McpServer {
-  const server = new McpServer({ name: "memoryport", version: VERSION });
+export function createRecallFerryServer(): McpServer {
+  const server = new McpServer({ name: "recallferry", version: VERSION });
 
   server.registerTool(
     "list_formats",
     {
-      description: "List the AI export sources and memory-file targets MemoryPort can convert. This tool reads no user files.",
+      description: "List the AI export sources and memory-file targets RecallFerry can convert. This tool reads no user files.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },
@@ -134,7 +134,7 @@ export function createMemoryPortServer(): McpServer {
       inputSchema: z.object({
         paths: z.array(z.string()).min(1).describe("Local export paths"),
         targets: z.array(z.string()).optional().describe("Target ids, or omit for every target"),
-        out: z.string().optional().describe("Output directory. Used only when write is true. Default ./memoryport-out"),
+        out: z.string().optional().describe("Output directory. Used only when write is true. Default ./recallferry-out"),
         write: z.boolean().optional().describe("Set true to save files. Any other value leaves the disk unchanged."),
         includeTranscripts: z.boolean().optional(),
       }),
@@ -144,11 +144,11 @@ export function createMemoryPortServer(): McpServer {
       try {
         const summary = summarize(localPaths(paths), selectedTargets(targets), includeTranscripts ?? true);
         const shouldWrite = write === true;
-        if (shouldWrite) writeOutput(resolve(out ?? "./memoryport-out"), summary.result.files);
+        if (shouldWrite) writeOutput(resolve(out ?? "./recallferry-out"), summary.result.files);
         const { result: _result, ...preview } = summary;
         return textResult({
           wrote: shouldWrite,
-          out: shouldWrite ? resolve(out ?? "./memoryport-out") : null,
+          out: shouldWrite ? resolve(out ?? "./recallferry-out") : null,
           ...preview,
         });
       } catch (error) {
@@ -161,6 +161,6 @@ export function createMemoryPortServer(): McpServer {
 }
 
 export function startMcpServer(): void {
-  serveStdio(() => createMemoryPortServer(), { legacy: "serve" });
-  console.error("MemoryPort MCP server running on stdio");
+  serveStdio(() => createRecallFerryServer(), { legacy: "serve" });
+  console.error("RecallFerry MCP server running on stdio");
 }

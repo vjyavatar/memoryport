@@ -1,7 +1,7 @@
 # Project layout
 
 ```text
-memoryport/
+recallferry/
 ├── README.md                 Short pitch, quick start, navigation guide
 ├── LICENSE                   MIT
 ├── CONTRIBUTING.md
@@ -21,12 +21,12 @@ memoryport/
 ├── tests/                    node:test suite and synthetic fixtures
 ├── examples/synthetic/       End-to-end sample exports
 ├── docs/                     Guides linked from the README
-├── skills/memoryport/        Agent Skill for the skills ecosystem
+├── skills/recallferry/       Agent Skill for the skills ecosystem
 └── spring/                   Java 21 Spring Boot CLI with optional Spring AI enrichment and MCP tools
     ├── pom.xml
-    └── src/main/java/dev/memoryport/
+    └── src/main/java/dev/recallferry/
 ```
 
 `dist/` is produced by `npm run build` and is the TypeScript CLI output. It is not edited by hand.
 
-`spring/target/` is produced by Maven and contains `memoryport-spring.jar`. It is not edited by hand. The Spring module is documented in [Spring AI module](spring.md). The MCP server is documented in [MCP server](mcp.md).
+`spring/target/` is produced by Maven and contains `recallferry-spring.jar`. It is not edited by hand. The Spring module is documented in [Spring AI module](spring.md). The MCP server is documented in [MCP server](mcp.md).

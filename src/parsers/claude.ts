@@ -172,7 +172,7 @@ export function parseClaudeManifest(inputPath: string): SourceImport {
     conversations: [],
     memories: [],
     warnings: [
-      `${inputPath}: this looks like a Claude export manifest. MemoryPort does not download export links. Download each listed ZIP while signed in, then pass those local ZIP files or folders to MemoryPort.`,
+      `${inputPath}: this looks like a Claude export manifest. RecallFerry does not download export links. Download each listed ZIP while signed in, then pass those local ZIP files or folders to RecallFerry.`,
     ],
   };
 }

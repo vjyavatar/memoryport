@@ -14,7 +14,7 @@ import {
   parseDeepSeekLegacy,
   parseDeepSeekSession,
   parseGrokExport,
-  parseMemoryPortJson,
+  parseRecallFerryJson,
   parseMetaAiHtml,
   parseMetaAiJson,
   parseMistralChat,
@@ -101,8 +101,8 @@ function importFile(file: LoadedFile, inputPath: string): SourceImport | null {
 
   const detection = detectFile(file, parsed);
   switch (detection.format) {
-    case "memoryport-json":
-      return parseMemoryPortJson(parsed, label);
+    case "recallferry-json":
+      return parseRecallFerryJson(parsed, label);
     case "pi-history":
       return parsePiHistory(parsed, label);
     case "grok-backend":

@@ -1,12 +1,12 @@
 # Supported targets
 
-`memoryport formats` prints the same catalog. Default output writes every target under the output directory. `--all` does the same explicitly.
+`recallferry formats` prints the same catalog. Default output writes every target under the output directory. `--all` does the same explicitly.
 
 Any supported source can be written to any of these targets.
 
 ## Portable
 
-Verification: MemoryPort's own layout.
+Verification: RecallFerry's own layout.
 
 Files:
 
@@ -19,11 +19,11 @@ Use this when you want a reviewable Markdown bundle that is not tied to one agen
 
 ## Portable JSON
 
-Verification: MemoryPort's own layout.
+Verification: RecallFerry's own layout.
 
-File: `portable-json/memoryport.json`, with `"format": "memoryport"`.
+File: `portable-json/recallferry.json`, with `"format": "recallferry"`.
 
-This is a round-trip format for MemoryPort. It is not a vendor format.
+This is a round-trip format for RecallFerry. It is not a vendor format. Older `memoryport.json` files with `"format": "memoryport"` still import.
 
 ## Claude Code
 
@@ -73,7 +73,7 @@ Files:
 - `hermes/memories/USER.md` — default 1,375-character limit
 - `hermes/memories/MEMORY.md` — default 2,200-character limit
 
-Entries are separated by a line containing only `§`. If imported notes exceed a limit, MemoryPort keeps the entries that fit and reports how many were omitted.
+Entries are separated by a line containing only `§`. If imported notes exceed a limit, RecallFerry keeps the entries that fit and reports how many were omitted.
 
 ## Cursor
 
@@ -84,7 +84,7 @@ Files:
 - `cursor/.cursor/rules/imported-memory.mdc` with `description` and `alwaysApply: true`
 - `cursor/AGENTS.md`
 
-Plain `.md` files in `.cursor/rules` are ignored by the Agents Window, so MemoryPort writes an `.mdc` rule. Copy the files into the project after review.
+Plain `.md` files in `.cursor/rules` are ignored by the Agents Window, so RecallFerry writes an `.mdc` rule. Copy the files into the project after review.
 
 ## Gemini CLI
 
@@ -108,13 +108,13 @@ Files:
 
 Verification: official Devin and Windsurf docs.
 
-Current docs prefer `.devin/rules`. Legacy `.windsurf/rules` is still read, so MemoryPort writes both layouts:
+Current docs prefer `.devin/rules`. Legacy `.windsurf/rules` is still read, so RecallFerry writes both layouts:
 
 - `windsurf/.devin/rules/imported-memory.md` and `windsurf/.windsurf/rules/imported-memory.md` with `trigger: always_on`
 - `windsurf/.devin/global_rules.md` and `windsurf/.windsurf/global_rules.md`
 - `windsurf/AGENTS.md`
 
-Older Windsurf docs list a 12,000-character workspace rule limit and a 6,000-character global rule limit. MemoryPort clips those files to those limits and reports when it does.
+Older Windsurf docs list a 12,000-character workspace rule limit and a 6,000-character global rule limit. RecallFerry clips those files to those limits and reports when it does.
 
 ## Cline
 
@@ -125,7 +125,7 @@ Files:
 - `cline/.clinerules/imported-memory.md`
 - `cline/AGENTS.md`
 
-Cline also documents `.cline/rules/`. Memory Bank is a separate documentation method. MemoryPort writes a rules file and does not invent Memory Bank project documents.
+Cline also documents `.cline/rules/`. Memory Bank is a separate documentation method. RecallFerry writes a rules file and does not invent Memory Bank project documents.
 
 ## Roo Code
 
@@ -171,4 +171,4 @@ Grok Build memory is off by default. Copy the memory files into the Grok home di
 
 ## What is not claimed
 
-MemoryPort does not claim that a target application will import these files automatically, and it does not claim compatibility beyond the public layouts cited above.
+RecallFerry does not claim that a target application will import these files automatically, and it does not claim compatibility beyond the public layouts cited above.

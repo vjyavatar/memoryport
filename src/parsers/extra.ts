@@ -87,7 +87,7 @@ export function parsePerplexityExport(value: unknown, inputPath: string): Source
     });
   }
   return base(inputPath, "perplexity", "perplexity-conversations", "observed-export", conversations, [], [
-    `${inputPath}: Perplexity documents Export my data, not the JSON schema. MemoryPort reads the observed conversations[].messages[].query/answer layout.`,
+    `${inputPath}: Perplexity documents Export my data, not the JSON schema. RecallFerry reads the observed conversations[].messages[].query/answer layout.`,
   ]);
 }
 
@@ -251,7 +251,7 @@ export function parseMistralChat(value: unknown, inputPath: string, fileName: st
       }]
     : [];
   return base(inputPath, "mistral", "mistral-chat", "observed-export", conversations, [], [
-    `${inputPath}: Mistral documents the Vibe/Le Chat export download, not the JSON schema. MemoryPort reads observed chat-<id>.json message arrays. Tool and system roles are skipped.`,
+    `${inputPath}: Mistral documents the Vibe/Le Chat export download, not the JSON schema. RecallFerry reads observed chat-<id>.json message arrays. Tool and system roles are skipped.`,
   ]);
 }
 
@@ -307,7 +307,7 @@ export function parseMetaAiJson(value: unknown, inputPath: string): SourceImport
     });
   }
   return base(inputPath, "meta-ai", "meta-ai-json", "observed-export", conversations, [], [
-    `${inputPath}: Meta documents an HTML or JSON export, not the JSON schema. MemoryPort reads observed label_values conversation text with You: and Meta AI: turns.`,
+    `${inputPath}: Meta documents an HTML or JSON export, not the JSON schema. RecallFerry reads observed label_values conversation text with You: and Meta AI: turns.`,
   ]);
 }
 
@@ -318,7 +318,7 @@ export function parseMetaAiHtml(html: string, inputPath: string): SourceImport {
     ? [{ id: "meta-html", title: "Meta AI conversation", source: "meta-ai", messages }]
     : [];
   return base(inputPath, "meta-ai", "meta-ai-html", "observed-export", conversations, [], [
-    `${inputPath}: Meta documents an HTML export. MemoryPort splits observed You: and Meta AI: turns from the page text.`,
+    `${inputPath}: Meta documents an HTML export. RecallFerry splits observed You: and Meta AI: turns from the page text.`,
   ]);
 }
 
@@ -392,13 +392,13 @@ export function parseCopilotCsv(text: string, inputPath: string): SourceImport |
     messages,
   }));
   return base(inputPath, "copilot", "copilot-csv", "observed-export", conversations, [], [
-    `${inputPath}: Microsoft documents a CSV activity-history export, not the column names. MemoryPort reads observed Copilot CSV headers and keeps the row order from the file. Messages are grouped by Conversation or ChatName because the CSV has no conversation id.`,
+    `${inputPath}: Microsoft documents a CSV activity-history export, not the column names. RecallFerry reads observed Copilot CSV headers and keeps the row order from the file. Messages are grouped by Conversation or ChatName because the CSV has no conversation id.`,
   ]);
 }
 
-export function parseMemoryPortJson(value: unknown, inputPath: string): SourceImport | null {
+export function parseRecallFerryJson(value: unknown, inputPath: string): SourceImport | null {
   const record = asRecord(value);
-  if (!record || record.format !== "memoryport") return null;
+  if (!record || (record.format !== "recallferry" && record.format !== "memoryport")) return null;
   const conversations: Conversation[] = [];
   for (const [index, item] of (asArray(record.conversations) ?? []).entries()) {
     const conversation = asRecord(item);
@@ -412,9 +412,9 @@ export function parseMemoryPortJson(value: unknown, inputPath: string): SourceIm
       messages.push({ role, text, createdAt: isoFromUnknown(message?.createdAt) });
     }
     conversations.push({
-      id: asString(conversation.id) ?? `memoryport-${index + 1}`,
+      id: asString(conversation.id) ?? `recallferry-${index + 1}`,
       title: asString(conversation.title) || `Imported conversation ${index + 1}`,
-      source: asString(conversation.source) ?? "memoryport",
+      source: asString(conversation.source) ?? "recallferry",
       createdAt: isoFromUnknown(conversation.createdAt),
       updatedAt: isoFromUnknown(conversation.updatedAt),
       messages,
@@ -429,11 +429,11 @@ export function parseMemoryPortJson(value: unknown, inputPath: string): SourceIm
     memories.push({
       text,
       kind: kind === "preference" || kind === "profile" || kind === "project" || kind === "instruction" ? kind : "fact",
-      source: asString(memory?.source) ?? "memoryport",
+      source: asString(memory?.source) ?? "recallferry",
       createdAt: isoFromUnknown(memory?.createdAt),
     });
   }
-  return base(inputPath, "memoryport", "memoryport-json", "generic", conversations, memories, []);
+  return base(inputPath, "recallferry", "recallferry-json", "generic", conversations, memories, []);
 }
 
 export function looksLikePiHistory(value: unknown): boolean {
@@ -493,7 +493,7 @@ export function parseCharacterAiMessages(value: unknown, inputPath: string): Sou
     source: "character-ai",
   }));
   return base(inputPath, "character-ai", "character-ai-messages", "observed-export", [], memories, [
-    `${inputPath}: Character.AI documents the export request, not the JSON schema. Public descriptions of message.json list chat_id, raw_content, and create_time, and say the file does not record who wrote each message. MemoryPort keeps each chat as one note and does not guess speakers. The export ZIP is password-protected; unzip it first. user.json is skipped.`,
+    `${inputPath}: Character.AI documents the export request, not the JSON schema. Public descriptions of message.json list chat_id, raw_content, and create_time, and say the file does not record who wrote each message. RecallFerry keeps each chat as one note and does not guess speakers. The export ZIP is password-protected; unzip it first. user.json is skipped.`,
   ]);
 }
 

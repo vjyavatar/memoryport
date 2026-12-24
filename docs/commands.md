@@ -3,14 +3,14 @@
 The TypeScript CLI uses:
 
 ```bash
-memoryport [command] [options] <paths...>
+recallferry [command] [options] <paths...>
 ```
 
-Run `memoryport` with no arguments in a terminal to start the guided setup.
+Run `recallferry` with no arguments in a terminal to start the guided setup.
 
 The Spring CLI uses the same command names. Its extra `--enrich` flag and Java run instructions are in [Spring AI module](spring.md). The MCP server is documented in [MCP server](mcp.md).
 
-If you omit the command and pass paths, MemoryPort runs `preview`.
+If you omit the command and pass paths, RecallFerry runs `preview`.
 
 ## guide
 
@@ -19,8 +19,8 @@ Starts the guided setup. The same setup starts when the CLI is run with no argum
 The guide asks for a local export path, prints what was detected, asks for destinations, shows a preview, and writes files only after you type `yes`.
 
 ```bash
-memoryport guide
-memoryport --guide
+recallferry guide
+recallferry --guide
 ```
 
 ## inspect
@@ -28,8 +28,8 @@ memoryport --guide
 Detects each input and prints source, format, verification label, conversation count, and memory count. It does not write files.
 
 ```bash
-memoryport inspect ./chatgpt-export.zip
-memoryport inspect ./grok-export.tgz ./claude-export
+recallferry inspect ./chatgpt-export.zip
+recallferry inspect ./grok-export.tgz ./claude-export
 ```
 
 ## preview
@@ -37,7 +37,7 @@ memoryport inspect ./grok-export.tgz ./claude-export
 The default command. It merges inputs, redacts, and prints the files that would be written. It never writes.
 
 ```bash
-memoryport preview ./chatgpt-export.zip ./claude-export.zip
+recallferry preview ./chatgpt-export.zip ./claude-export.zip
 ```
 
 ## convert
@@ -45,8 +45,8 @@ memoryport preview ./chatgpt-export.zip ./claude-export.zip
 Runs the same review as preview. Files are saved only when `--write` is present.
 
 ```bash
-memoryport convert ./chatgpt-export.zip --target portable,codex
-memoryport convert ./gemini-takeout.zip --all --write --out ./memoryport-out
+recallferry convert ./chatgpt-export.zip --target portable,codex
+recallferry convert ./gemini-takeout.zip --all --write --out ./recallferry-out
 ```
 
 ## formats
@@ -54,7 +54,7 @@ memoryport convert ./gemini-takeout.zip --all --write --out ./memoryport-out
 Lists supported sources and targets, including verification notes.
 
 ```bash
-memoryport formats
+recallferry formats
 ```
 
 ## mcp
@@ -62,14 +62,14 @@ memoryport formats
 Starts the local MCP server on stdio. MCP clients start this command themselves. See [MCP server](mcp.md).
 
 ```bash
-memoryport mcp
+recallferry mcp
 ```
 
 ## Options
 
 | Option | Meaning |
 | --- | --- |
-| `-o, --out <dir>` | Output directory. Default: `./memoryport-out` |
+| `-o, --out <dir>` | Output directory. Default: `./recallferry-out` |
 | `-t, --target <list>` | Comma-separated target ids, or `all`. Default: every target |
 | `--all` | Write every supported target |
 | `--write` | Save files. Required for any write |

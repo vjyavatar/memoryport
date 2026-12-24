@@ -1,6 +1,6 @@
 # Privacy and redaction
 
-MemoryPort is a local file converter.
+RecallFerry is a local file converter.
 
 ## Local only
 
@@ -20,7 +20,7 @@ The Spring CLI uses the same default. It does not call a chat model unless you p
 
 ## What gets redacted
 
-Before preview text is shown or files are written, MemoryPort replaces:
+Before preview text is shown or files are written, RecallFerry replaces:
 
 - email addresses
 - phone numbers in common international and grouped forms

@@ -29,19 +29,19 @@ mvn -f spring/pom.xml -DskipTests package
 
 `mvn -f spring/pom.xml test` compiles the module and runs the JUnit suite. Those tests use synthetic fixtures and a fake chat model. They do not need an API key, Ollama, or network access.
 
-The packaged CLI is `spring/target/memoryport-spring.jar`.
+The packaged CLI is `spring/target/recallferry-spring.jar`.
 
 ## Run
 
 From the repository root, after packaging:
 
 ```bash
-java -jar spring/target/memoryport-spring.jar --help
-java -jar spring/target/memoryport-spring.jar inspect examples/synthetic/chatgpt
-java -jar spring/target/memoryport-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
-java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt --target portable,hermes --write --out ./memoryport-out
-java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt --all --write --out ./memoryport-out
-java -jar spring/target/memoryport-spring.jar mcp
+java -jar spring/target/recallferry-spring.jar --help
+java -jar spring/target/recallferry-spring.jar inspect examples/synthetic/chatgpt
+java -jar spring/target/recallferry-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
+java -jar spring/target/recallferry-spring.jar convert examples/synthetic/chatgpt --target portable,hermes --write --out ./recallferry-out
+java -jar spring/target/recallferry-spring.jar convert examples/synthetic/chatgpt --all --write --out ./recallferry-out
+java -jar spring/target/recallferry-spring.jar mcp
 ```
 
 Commands match the TypeScript CLI:
@@ -58,7 +58,7 @@ Options:
 
 | Option | Meaning |
 | --- | --- |
-| `-o, --out <dir>` | Output directory. Default: `./memoryport-out` |
+| `-o, --out <dir>` | Output directory. Default: `./recallferry-out` |
 | `-t, --target <list>` | One or more target ids from [Supported targets](targets.md), or `all` |
 | `--all` | Write every supported target |
 | `--write` | Save files. Required for any write |
@@ -71,7 +71,7 @@ Sources and targets are the same catalog described in [Supported sources](source
 
 ## MCP server
 
-`java -jar spring/target/memoryport-spring.jar mcp` starts the Spring AI MCP server on stdio. The implementation uses Spring AI 2.1.1 `spring-ai-starter-mcp-server` and the `@McpTool` / `@McpToolParam` annotations in `org.springframework.ai.mcp.annotation`.
+`java -jar spring/target/recallferry-spring.jar mcp` starts the Spring AI MCP server on stdio. The implementation uses Spring AI 2.1.1 `spring-ai-starter-mcp-server` and the `@McpTool` / `@McpToolParam` annotations in `org.springframework.ai.mcp.annotation`.
 
 Checked-in properties keep the MCP server off during ordinary CLI commands:
 
@@ -89,13 +89,13 @@ With the checked-in `spring/src/main/resources/application.properties`:
 - `spring.ai.model.decision=none`
 - `spring.ai.ollama.init.pull-model-strategy=never`
 
-The Ollama starter is on the classpath so a local model can be enabled later. Spring AI enables the Ollama chat, embedding, and decision auto-configurations by default when that starter is present. MemoryPort turns those auto-configurations off. The default process does not call a model and does not need an API key.
+The Ollama starter is on the classpath so a local model can be enabled later. Spring AI enables the Ollama chat, embedding, and decision auto-configurations by default when that starter is present. RecallFerry turns those auto-configurations off. The default process does not call a model and does not need an API key.
 
 `--enrich` without a configured chat model exits with an error and writes nothing.
 
 ## Optional enrichment
 
-Pass `--enrich` only when you want Spring AI to turn imported conversations into extra memory entries. MemoryPort then:
+Pass `--enrich` only when you want Spring AI to turn imported conversations into extra memory entries. RecallFerry then:
 
 1. Redacts each conversation title and message.
 2. Sends that redacted transcript to the configured Spring AI `ChatModel` through `ChatClient`.
@@ -116,7 +116,7 @@ Spring AI supports Ollama. The module already depends on `spring-ai-starter-mode
 2. Enable the chat model and leave model pulling off:
 
 ```bash
-java -jar spring/target/memoryport-spring.jar preview examples/synthetic/chatgpt --enrich \
+java -jar spring/target/recallferry-spring.jar preview examples/synthetic/chatgpt --enrich \
   --spring.ai.model.chat=ollama \
   --spring.ai.ollama.base-url=http://localhost:11434 \
   --spring.ai.ollama.chat.model=mistral
@@ -133,9 +133,9 @@ spring.ai.ollama.init.pull-model-strategy=never
 
 `spring.ai.ollama.chat.model` defaults to `mistral` in Spring AI if you omit it. `spring.ai.ollama.base-url` defaults to `http://localhost:11434`.
 
-Keep `spring.ai.model.embedding=none` and `spring.ai.model.decision=none` unless you intentionally want those Ollama models. MemoryPort does not use embeddings or decision models. The disable properties are documented in [Ollama Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings/ollama-embeddings.html) and [Ollama Decision](https://docs.spring.io/spring-ai/reference/api/decision/ollama-decision.html).
+Keep `spring.ai.model.embedding=none` and `spring.ai.model.decision=none` unless you intentionally want those Ollama models. RecallFerry does not use embeddings or decision models. The disable properties are documented in [Ollama Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings/ollama-embeddings.html) and [Ollama Decision](https://docs.spring.io/spring-ai/reference/api/decision/ollama-decision.html).
 
-Enrichment uses the Spring AI `ChatModel` bean that is configured. The checked-in module includes the Ollama starter and leaves chat off. To use another Spring AI chat provider, add that provider's starter, set `spring.ai.model.chat` to the provider name, and supply the credentials that provider requires. Spring AI documents chat models for OpenAI, Anthropic, Ollama, and other providers. MemoryPort does not hard-code one vendor. Any remote model receives the redacted transcript when `--enrich` is used.
+Enrichment uses the Spring AI `ChatModel` bean that is configured. The checked-in module includes the Ollama starter and leaves chat off. To use another Spring AI chat provider, add that provider's starter, set `spring.ai.model.chat` to the provider name, and supply the credentials that provider requires. Spring AI documents chat models for OpenAI, Anthropic, Ollama, and other providers. RecallFerry does not hard-code one vendor. Any remote model receives the redacted transcript when `--enrich` is used.
 
 ## Limits
 

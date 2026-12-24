@@ -1,5 +1,6 @@
 node_modules/
 dist/
+recallferry-out/
 memoryport-out/
 *.tgz
 .DS_Store

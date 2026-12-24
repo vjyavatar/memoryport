@@ -26,7 +26,7 @@ The preview lists detected sources, merged counts, redaction counts, and the fil
 ## Write portable and Hermes files
 
 ```bash
-node dist/cli.js convert examples/synthetic/chatgpt examples/synthetic/claude --target portable,hermes --write --out ./memoryport-out
+node dist/cli.js convert examples/synthetic/chatgpt examples/synthetic/claude --target portable,hermes --write --out ./recallferry-out
 ```
 
 ## Convert a ZIP
@@ -40,8 +40,8 @@ node dist/cli.js preview ./my-chatgpt-export.zip
 After `mvn -f spring/pom.xml -DskipTests package`:
 
 ```bash
-java -jar spring/target/memoryport-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
-java -jar spring/target/memoryport-spring.jar convert examples/synthetic/chatgpt examples/synthetic/claude --target portable,hermes --write --out ./memoryport-out
+java -jar spring/target/recallferry-spring.jar preview examples/synthetic/chatgpt examples/synthetic/claude examples/synthetic/gemini
+java -jar spring/target/recallferry-spring.jar convert examples/synthetic/chatgpt examples/synthetic/claude --target portable,hermes --write --out ./recallferry-out
 ```
 
 Leave `--enrich` off for a local conversion with no model call. To try optional enrichment against a local Ollama model, follow [Spring AI module](spring.md).

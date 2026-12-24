@@ -42,7 +42,7 @@ export async function runGuide(io?: GuideIo): Promise<number> {
   const session = io ?? defaultIo();
   const owned = io === undefined;
   try {
-    session.write("MemoryPort guided setup\n");
+    session.write("RecallFerry guided setup\n");
     session.write("This stays on your computer. Nothing is uploaded, and nothing is saved until you confirm.\n\n");
     const pathAnswer = (await session.question("Where is the export? Enter a ZIP, .tgz, folder, or file path: ")).trim();
     if (!pathAnswer) {
@@ -56,7 +56,7 @@ export async function runGuide(io?: GuideIo): Promise<number> {
     }
 
     const imports = inspectPaths([inputPath]);
-    session.write("\nWhat MemoryPort found:\n");
+    session.write("\nWhat RecallFerry found:\n");
     for (const item of imports) {
       session.write(`- ${item.source}: ${item.conversations.length} conversations, ${item.memories.length} memories (${item.format})\n`);
     }
@@ -64,7 +64,7 @@ export async function runGuide(io?: GuideIo): Promise<number> {
     session.write(`\nDestinations: ${ALL_TARGETS.join(", ")}\n`);
     const targetAnswer = await session.question("Where should the memory go? Type all, or a comma-separated list [all]: ");
     const targets = parseTargetAnswer(targetAnswer);
-    const outAnswer = (await session.question("Output folder [./memoryport-out]: ")).trim() || "./memoryport-out";
+    const outAnswer = (await session.question("Output folder [./recallferry-out]: ")).trim() || "./recallferry-out";
 
     const result = convertPaths([inputPath], { targets, includeTranscripts: true });
     session.write("\nPreview. Nothing has been written yet.\n");
@@ -90,7 +90,7 @@ export async function runGuide(io?: GuideIo): Promise<number> {
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    session.write(`MemoryPort error: ${message}\n`);
+    session.write(`RecallFerry error: ${message}\n`);
     return 1;
   } finally {
     if (owned && "close" in session && typeof session.close === "function") session.close();

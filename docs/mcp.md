@@ -1,6 +1,6 @@
 # MCP server
 
-MemoryPort can run as a local MCP server over stdio. An MCP client such as Claude Desktop, Cursor, or Claude Code starts the process and talks to it on standard input and output. The server reads local files only. It makes no network calls and sends no telemetry.
+RecallFerry can run as a local MCP server over stdio. An MCP client such as Claude Desktop, Cursor, or Claude Code starts the process and talks to it on standard input and output. The server reads local files only. It makes no network calls and sends no telemetry.
 
 Writing files stays explicit. `preview_conversion` never writes. `convert_memory` writes only when the caller passes `write: true`.
 
@@ -17,7 +17,7 @@ node dist/cli.js mcp
 After this package is published to npm, the intended command is:
 
 ```bash
-npx memoryport mcp
+npx recallferry mcp
 ```
 
 This repository does not publish the package or the MCP registry entry.
@@ -26,7 +26,7 @@ The Spring module can host the same tools. Build the jar, then start it with the
 
 ```bash
 mvn -f spring/pom.xml -DskipTests package
-java -jar spring/target/memoryport-spring.jar mcp
+java -jar spring/target/recallferry-spring.jar mcp
 ```
 
 The Spring server uses Spring AI 2.1.1 `spring-ai-starter-mcp-server`, with `spring.ai.mcp.server.stdio=true` only for the `mcp` command. Ordinary CLI commands leave the MCP server off. STDIO is not a network port: the client starts the process and exchanges messages on stdin and stdout. Logs stay off the protocol stream.
@@ -53,9 +53,9 @@ Until the package is published, point the command at the local build:
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "command": "node",
-      "args": ["/absolute/path/to/memoryport/dist/cli.js", "mcp"]
+      "args": ["/absolute/path/to/recallferry/dist/cli.js", "mcp"]
     }
   }
 }
@@ -66,9 +66,9 @@ After an npm publish, the same entry can use:
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "command": "npx",
-      "args": ["-y", "memoryport", "mcp"]
+      "args": ["-y", "recallferry", "mcp"]
     }
   }
 }
@@ -83,10 +83,10 @@ Add this to the project file `.cursor/mcp.json`, or to `~/.cursor/mcp.json` for 
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "type": "stdio",
       "command": "node",
-      "args": ["/absolute/path/to/memoryport/dist/cli.js", "mcp"]
+      "args": ["/absolute/path/to/recallferry/dist/cli.js", "mcp"]
     }
   }
 }
@@ -97,10 +97,10 @@ After an npm publish:
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "memoryport", "mcp"]
+      "args": ["-y", "recallferry", "mcp"]
     }
   }
 }
@@ -111,13 +111,13 @@ After an npm publish:
 From the project directory, before an npm publish:
 
 ```bash
-claude mcp add --transport stdio memoryport -- node /absolute/path/to/memoryport/dist/cli.js mcp
+claude mcp add --transport stdio recallferry -- node /absolute/path/to/recallferry/dist/cli.js mcp
 ```
 
 After an npm publish:
 
 ```bash
-claude mcp add --transport stdio memoryport -- npx -y memoryport mcp
+claude mcp add --transport stdio recallferry -- npx -y recallferry mcp
 ```
 
 You can also put the server in the project `.mcp.json`:
@@ -125,9 +125,9 @@ You can also put the server in the project `.mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memoryport": {
+    "recallferry": {
       "command": "node",
-      "args": ["/absolute/path/to/memoryport/dist/cli.js", "mcp"]
+      "args": ["/absolute/path/to/recallferry/dist/cli.js", "mcp"]
     }
   }
 }
@@ -140,9 +140,9 @@ Any of the clients above can start the Spring server instead of the TypeScript C
 ```json
 {
   "mcpServers": {
-    "memoryport-spring": {
+    "recallferry-spring": {
       "command": "java",
-      "args": ["-jar", "/absolute/path/to/memoryport/spring/target/memoryport-spring.jar", "mcp"]
+      "args": ["-jar", "/absolute/path/to/recallferry/spring/target/recallferry-spring.jar", "mcp"]
     }
   }
 }
@@ -150,7 +150,7 @@ Any of the clients above can start the Spring server instead of the TypeScript C
 
 ## Registry manifest
 
-`server.json` is prepared for a future MCP registry publish. It uses the name `io.github.vjyavatar/memoryport`, names the npm package `memoryport`, sets the stdio transport, and passes the `mcp` argument. `package.json` includes the matching `mcpName`. This repository does not publish that manifest. The npm package must be published before the registry can verify ownership.
+`server.json` is prepared for a future MCP registry publish. It uses the name `io.github.vjyavatar/recallferry`, names the npm package `recallferry`, sets the stdio transport, and passes the `mcp` argument. `package.json` includes the matching `mcpName`. This repository does not publish that manifest. The npm package must be published before the registry can verify ownership.
 
 ## Ask the assistant
 

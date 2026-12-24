@@ -178,7 +178,7 @@ export function parseGeminiActivity(value: unknown, inputPath: string): SourceIm
     warnings.push(`${inputPath}: no Gemini Apps activity records were found.`);
   } else {
     warnings.push(
-      "Gemini Takeout is an activity log. Responses can be missing or truncated in the export, and MemoryPort cannot recover text Google omitted.",
+      "Gemini Takeout is an activity log. Responses can be missing or truncated in the export, and RecallFerry cannot recover text Google omitted.",
     );
   }
 

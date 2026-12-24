@@ -6,7 +6,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["ZIP", "extracted folder", "conversations.json", "conversations-N.json"],
       notes:
-        "OpenAI documents that an export ZIP contains conversations in JSON, but does not publish the conversations.json schema. MemoryPort reads the widely observed mapping/current_node layout and partitioned conversations-N.json files. Optional memory.json or memories.json is read only when the file is present and matches an observed content/enabled shape; that memory file is not documented by OpenAI.",
+        "OpenAI documents that an export ZIP contains conversations in JSON, but does not publish the conversations.json schema. RecallFerry reads the widely observed mapping/current_node layout and partitioned conversations-N.json files. Optional memory.json or memories.json is read only when the file is present and matches an observed content/enabled shape; that memory file is not documented by OpenAI.",
     },
     {
       id: "claude",
@@ -14,7 +14,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["ZIP", "extracted folder", "conversations.json", "memories.json", "projects.json"],
       notes:
-        "Anthropic documents the export download and that it includes conversation and user data. The JSON field layout is observed from public descriptions of real exports: chat_messages, sender human/assistant, and memories.json with conversations_memory and project_memories. A manifest.json that only lists download links is detected; MemoryPort does not fetch those links.",
+        "Anthropic documents the export download and that it includes conversation and user data. The JSON field layout is observed from public descriptions of real exports: chat_messages, sender human/assistant, and memories.json with conversations_memory and project_memories. A manifest.json that only lists download links is detected; RecallFerry does not fetch those links.",
     },
     {
       id: "gemini",
@@ -22,7 +22,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["ZIP", "extracted Takeout folder", "MyActivity.json", "My Activity.json"],
       notes:
-        "Google documents Takeout export of Gemini Apps activity. The JSON record layout is observed: header/products, title, time, safeHtmlItem, details, and userInteractions. Folder names can follow the account language, so MemoryPort detects Gemini records by content. Takeout does not include a separate Gemini memory file.",
+        "Google documents Takeout export of Gemini Apps activity. The JSON record layout is observed: header/products, title, time, safeHtmlItem, details, and userInteractions. Folder names can follow the account language, so RecallFerry detects Gemini records by content. Takeout does not include a separate Gemini memory file.",
     },
     {
       id: "grok",
@@ -30,7 +30,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["ZIP", ".tgz", "prod-grok-backend.json"],
       notes:
-        "The SpaceXSI consumer FAQ says Grok data can be downloaded from Settings, Data Controls. Public descriptions of that ZIP name prod-grok-backend.json, with conversations[].conversation and responses[].response. Sender values observed in public write-ups include human, assistant, ASSISTANT, grok, and model names. MemoryPort treats only human or user as the user. xAI does not publish the JSON schema. Grok chats inside X are a separate history.",
+        "The SpaceXSI consumer FAQ says Grok data can be downloaded from Settings, Data Controls. Public descriptions of that ZIP name prod-grok-backend.json, with conversations[].conversation and responses[].response. Sender values observed in public write-ups include human, assistant, ASSISTANT, grok, and model names. RecallFerry treats only human or user as the user. xAI does not publish the JSON schema. Grok chats inside X are a separate history.",
     },
     {
       id: "copilot",
@@ -38,7 +38,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["CSV from the Microsoft privacy dashboard"],
       notes:
-        "Microsoft documents Export all activity history as a CSV download and does not publish column names. MemoryPort reads observed headers Conversation/Time/Author/Message, CreatedAt/MessageContent/Author/ChatName, and Timestamp/ClientApp/Prompt. Windows app exports contain prompts only.",
+        "Microsoft documents Export all activity history as a CSV download and does not publish column names. RecallFerry reads observed headers Conversation/Time/Author/Message, CreatedAt/MessageContent/Author/ChatName, and Timestamp/ClientApp/Prompt. Windows app exports contain prompts only.",
     },
     {
       id: "perplexity",
@@ -86,7 +86,7 @@ export const FORMAT_CATALOG = {
       verification: "observed-export",
       accepts: ["unzipped message.json"],
       notes:
-        "Character.AI documents Export Data and does not publish the file schema. Public descriptions say the ZIP is password-protected and message.json rows have chat_id, raw_content, and create_time, without a speaker field. MemoryPort keeps each chat as one note and does not guess who spoke. Unzip the archive before importing. user.json is skipped.",
+        "Character.AI documents Export Data and does not publish the file schema. Public descriptions say the ZIP is password-protected and message.json rows have chat_id, raw_content, and create_time, without a speaker field. RecallFerry keeps each chat as one note and does not guess who spoke. Unzip the archive before importing. user.json is skipped.",
     },
     {
       id: "cursor",
@@ -105,11 +105,11 @@ export const FORMAT_CATALOG = {
         "Rule files from Cursor, Grok Build, Cline, Roo Code, Continue, Windsurf/Devin, GitHub Copilot, Gemini CLI, Claude Code, and Aider are imported as instruction notes. Frontmatter is removed and the rule text is kept.",
     },
     {
-      id: "memoryport",
-      name: "MemoryPort portable JSON",
+      id: "recallferry",
+      name: "RecallFerry portable JSON",
       verification: "generic",
-      accepts: ["memoryport.json"],
-      notes: "MemoryPort's own round-trip JSON format, with format set to memoryport.",
+      accepts: ["recallferry.json", "memoryport.json"],
+      notes: "RecallFerry's own round-trip JSON format, with format set to recallferry. Older memoryport.json files with format set to memoryport still import.",
     },
     {
       id: "generic-json",
@@ -130,16 +130,16 @@ export const FORMAT_CATALOG = {
     {
       id: "portable",
       name: "Portable MEMORY.md and AGENTS.md",
-      verification: "memoryport-format",
+      verification: "recallferry-format",
       files: ["MEMORY.md", "AGENTS.md", "redaction-report.md", "conversations/*.md"],
-      notes: "MemoryPort's own portable layout for review and for assistants that can read Markdown memory files.",
+      notes: "RecallFerry's own portable layout for review and for assistants that can read Markdown memory files.",
     },
     {
       id: "portable-json",
-      name: "Portable MemoryPort JSON",
-      verification: "memoryport-format",
-      files: ["memoryport.json"],
-      notes: "MemoryPort's own JSON round-trip format. This is not a vendor format.",
+      name: "Portable RecallFerry JSON",
+      verification: "recallferry-format",
+      files: ["recallferry.json"],
+      notes: "RecallFerry's own JSON round-trip format. This is not a vendor format. Older memoryport.json exports still import.",
     },
     {
       id: "claude-code",
@@ -208,7 +208,7 @@ export const FORMAT_CATALOG = {
       verification: "official-docs",
       files: [".clinerules/imported-memory.md", "AGENTS.md"],
       notes:
-        "Official Cline docs describe Markdown rules in .clinerules/ or .cline/rules/, and AGENTS.md. Memory Bank is a documentation method with its own project files; MemoryPort writes a rules file and does not invent Memory Bank project documents.",
+        "Official Cline docs describe Markdown rules in .clinerules/ or .cline/rules/, and AGENTS.md. Memory Bank is a documentation method with its own project files; RecallFerry writes a rules file and does not invent Memory Bank project documents.",
     },
     {
       id: "roo",
@@ -244,7 +244,7 @@ export const FORMAT_CATALOG = {
 } as const;
 
 export function formatCatalogText(): string {
-  const lines = ["MemoryPort formats", "", "Sources"];
+  const lines = ["RecallFerry formats", "", "Sources"];
   for (const source of FORMAT_CATALOG.sources) {
     lines.push(`- ${source.id}: ${source.name} [${source.verification}]`);
     lines.push(`  Accepts: ${source.accepts.join(", ")}`);
