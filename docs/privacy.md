@@ -12,6 +12,8 @@ The TypeScript CLI:
 - reads ZIP files on disk
 - does not fetch Claude export manifests that contain download URLs
 
+The hosted demo in `hosted/` is a separate public process. It listens on HTTP so a client can paste a URL, and it can preview only the built-in synthetic samples. Real memory files stay on the local RecallFerry server.
+
 The Spring CLI uses the same default. It does not call a chat model unless you pass `--enrich` and configure a Spring AI chat model. That optional step sends redacted conversation text to the model endpoint you chose. A local Ollama URL keeps that call on your machine. A remote model provider receives the redacted transcript. See [Spring AI module](spring.md).
 
 ## Dry run by default

@@ -26,7 +26,7 @@ mvn -f spring/pom.xml test
 - Do not commit real ChatGPT, Claude, Gemini, or other assistant exports.
 - Do not put real emails, phone numbers, API keys, or other personal data in fixtures.
 - Keep preview as the default. Writing files must still require `--write`, a guided `yes`, or MCP `write: true`.
-- Keep the MCP server local and stdio-only. Do not add telemetry or a network listener.
+- Keep the local MCP server stdio-only. The optional hosted demo in `hosted/` may listen on HTTP, but it must stay limited to synthetic samples and must not read personal files.
 - If a vendor format cannot be verified, keep or extend the generic importer and say so in the docs.
 - Do not document compatibility that the code and public docs do not support.
 
