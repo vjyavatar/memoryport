@@ -10,6 +10,7 @@ The repository contains:
 
 - the TypeScript CLI in `src/`, which is the default `recallferry` command
 - a stdio MCP server, started with `recallferry mcp`
+- a hosted remote MCP demo in `hosted/`, which previews only built-in synthetic samples
 - the Java Spring Boot CLI in `spring/`, which uses Spring AI only when you explicitly ask for optional enrichment, and which can also host the same MCP tools
 
 The TypeScript CLI and MCP server make no network calls, send no telemetry, and do not upload export data. The Spring CLI follows the same local default. Its optional `--enrich` step sends redacted conversation text to the chat model you configure, and only when you pass that flag.
@@ -60,6 +61,8 @@ node dist/cli.js mcp
 The server exposes `list_formats`, `inspect_export`, `preview_conversion`, and `convert_memory`. Preview is the default. A write happens only when `convert_memory` is called with `write: true`.
 
 Client setup for Claude Desktop, Cursor, and Claude Code is in [MCP server](docs/mcp.md). The registry manifest `server.json` is prepared for a future publish and is not published from this repository.
+
+A separate remote demo can run from `hosted/`. It is a paste-a-URL Streamable HTTP server for synthetic samples only. Real memory stays on the local stdio server. See [hosted/README.md](hosted/README.md).
 
 Until the package is published, point the client at the local build:
 

@@ -2,6 +2,8 @@
 
 RecallFerry can run as a local MCP server over stdio. An MCP client such as Claude Desktop, Cursor, or Claude Code starts the process and talks to it on standard input and output. The server reads local files only. It makes no network calls and sends no telemetry.
 
+A separate hosted demo lives in `hosted/`. That remote server is for paste-a-URL clients. It previews only the built-in synthetic ChatGPT, Claude, and Gemini samples, writes nothing, and tells callers that real memory stays on this local stdio server. See [hosted/README.md](../hosted/README.md).
+
 Writing files stays explicit. `preview_conversion` never writes. `convert_memory` writes only when the caller passes `write: true`.
 
 ## Start the server

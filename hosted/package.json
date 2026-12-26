@@ -1,0 +1,12 @@
+{
+  "name": "recallferry-hosted-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm ci --prefix .. && npm run build --prefix ..",
+    "start": "node server.mjs"
+  }
+}
